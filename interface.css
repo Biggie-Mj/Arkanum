@@ -1,0 +1,54 @@
+/* Arkanum 0.8 — original abstract arcane artwork, no architectural décor. */
+:root{--surface:#12191d;--header-ink:#f7ecd5}
+body{background:#0b1115}
+.masthead{background:linear-gradient(90deg,#0c1319ee,#111821e6),url('assets/interface/accueil.webp') center 40%/cover;border-bottom-color:#776445}
+.brand .seal{box-shadow:inset 0 0 0 4px #101619,inset 0 0 0 5px #625438,0 0 20px #e0b26c35;text-shadow:0 0 10px #e8c68488}
+.hero{background:#10171d url('assets/interface/hero.webp') center/cover no-repeat;min-height:350px;border-color:#85704e;box-shadow:0 20px 60px #0007}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0b1117a0 0%,#0b111720 62%,transparent);pointer-events:none;z-index:-1}
+.hero::after{border-color:#b9a16d45}
+.hero-body{max-width:740px}
+.hero h1{text-shadow:0 0 24px #d5bd8433,0 3px 12px #000}
+.hero .intro{color:#e0e0d9}
+.school-grid,.special-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.school-card,.school-card:hover,.school-card:focus-visible{isolation:isolate;position:relative;display:flex;flex-direction:row;align-items:center;text-align:left;gap:14px;min-height:128px;padding:16px;border:1px solid #53605f;border-radius:10px;background-color:#12191d;background-image:linear-gradient(90deg,#0a0e12de 0%,#0b111661 68%,#0b111622 100%),var(--card-art,none);background-size:cover;background-position:center;overflow:hidden;transition:border-color .18s ease,box-shadow .18s ease,transform .15s ease}
+.school-card:hover,.school-card:focus-visible{border-color:var(--accent);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 18%,transparent),inset 0 0 16px #0003}
+.school-card:active{transform:scale(.985)}
+.school-card::before{top:0;left:8px;right:8px;opacity:.8}
+.school-card::after{content:'';position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--accent) 15%,transparent);border-radius:6px;pointer-events:none;z-index:-1}
+.school-card img,.school-card .placeholder{width:62px;height:62px;flex:none;filter:drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 11px color-mix(in srgb,var(--accent) 50%,transparent))}
+.school-card>div{min-width:0;flex:1}
+.school-card h3{font-size:clamp(17px,1.8vw,22px);line-height:1.13;color:#fff4df;text-shadow:0 2px 6px #000;overflow-wrap:anywhere}
+.school-card small{color:#d8dfdf;line-height:1.35;margin-top:5px;text-shadow:0 2px 4px #000}
+.school-card .card-count{color:var(--accent);font-weight:600;font-size:12px}
+.special-grid .school-card{min-height:104px;gap:10px;padding:12px}
+.special-grid .school-card h3{font-size:17px}
+.special-grid .school-card img,.special-grid .school-card .placeholder{width:44px;height:44px}
+.workspace{height:calc(100dvh - var(--masthead-height,78px))}
+.panel-caption{background:linear-gradient(90deg,#10171bd9,#10171b30),var(--section-art,url('assets/interface/repertoire.webp')) center/cover no-repeat;padding:20px 18px 15px;border-bottom:1px solid #5b5545}
+.panel-caption h2{text-shadow:0 2px 6px #000}
+.detail-panel{background:#0b1216}
+.sheet{--accent:#e3c18b;background-color:#172024;background-image:linear-gradient(180deg,#0c141ba0 0%,#121a20c7 45%,#172024 100%),var(--spell-art,none);background-repeat:no-repeat;background-size:100% 340px,100% 340px;background-position:top center;border-color:#746148;box-shadow:0 14px 40px #0007}
+.sheet .eyebrow{color:#ebd5a5}
+.sheet .top{animation:arcaneReveal .22s ease-out both}
+.sheet .sigil-frame{background:radial-gradient(circle,color-mix(in srgb,var(--accent) 17%,#0c1116),#0b111850 68%);box-shadow:inset 0 0 25px #0005,0 0 18px color-mix(in srgb,var(--accent) 18%,transparent)}
+.sigil{filter:drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 13px color-mix(in srgb,var(--accent) 56%,transparent));animation:arcaneGlow 5s ease-in-out infinite}
+@keyframes arcaneGlow{0%,100%{filter:drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 13px color-mix(in srgb,var(--accent) 55%,transparent))}50%{filter:drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 19px color-mix(in srgb,var(--accent) 65%,transparent))}}
+@keyframes arcaneReveal{from{opacity:.55;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.row img{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 80%,transparent))}
+.row.on img{filter:drop-shadow(0 0 6px var(--accent)) drop-shadow(0 0 10px color-mix(in srgb,var(--accent) 50%,transparent))}
+.sheet .meta div{background:#121b20ed}
+.sheet .meta small{color:#e1c98d}
+.sheet h3{border-top-color:#57635f}
+.sheet th{background:#26363b}
+.sheet .catalog-tools button{border-color:#8b7651;color:#f4e3bf;background:#1a2229}
+.sheet .catalog-tools button:focus-visible{outline:2px solid #fff3c9}
+#scriptorium,#books-dialog,#edition-dialog{padding-top:0}
+#scriptorium>header,#books-dialog>header,#edition-dialog>header{margin:0 -20px 16px;padding:18px 20px;background-size:cover;background-position:center;border-bottom:1px solid #8a7350;min-height:82px}
+#scriptorium>header{background-image:linear-gradient(90deg,#111a1ced,#111a1c50),url('assets/interface/scriptorium.webp')}
+#books-dialog>header{background-image:linear-gradient(90deg,#111a1ced,#111a1c50),url('assets/interface/grimoires.webp')}
+#edition-dialog>header{background-image:linear-gradient(90deg,#111a1ced,#111a1c50),url('assets/interface/repertoire.webp')}
+#scriptorium>header h2,#books-dialog>header h2,#edition-dialog>header h2{color:#fff0d0;text-shadow:0 2px 7px #000}
+@media(max-width:1300px){.masthead{height:auto;min-height:78px;flex-wrap:wrap;gap:8px;padding:12px 18px 8px}.brand{flex:1;min-width:165px}.nav{order:10;width:100%;overflow-x:auto;justify-content:flex-start;gap:6px;padding-bottom:2px}.nav button{min-height:44px}.database{min-height:44px}.school-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.special-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:740px){.masthead{padding:9px 10px 6px;gap:6px}.brand{min-width:145px}.brand-word{font-size:20px}.database{font-size:12px;padding:7px 8px}.nav button{font-size:12px}.hero{min-height:300px;background-position:64% center}.hero::before{background:linear-gradient(90deg,#0b1117c0,#0b111750)}.hero-body{padding:25px 20px}.school-grid,.special-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.school-card,.school-card:hover,.school-card:focus-visible,.special-grid .school-card{min-height:140px;padding:10px;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px}.school-card img,.school-card .placeholder,.special-grid .school-card img,.special-grid .school-card .placeholder{width:42px;height:42px}.school-card h3,.special-grid .school-card h3{font-size:16px}.school-card small{font-size:11px}.sheet{background-size:100% 260px,100% 260px}.panel-caption{padding:15px 16px}.workspace{height:calc(100dvh - var(--masthead-height,108px))}}
+@media(max-width:360px){.special-grid .school-card h3{font-size:15px}.brand{flex:1 1 125px}}
+@media(prefers-reduced-motion:reduce){.sheet .top,.sigil{animation:none!important}.school-card{transition:none!important}}
