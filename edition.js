@@ -38,10 +38,10 @@ function wrapExport(ctx,value,width){
  }return lines;
 }
 function pageLayout(title,units,format){
- const [w,h]=exportFormats[format],W=760,H=Math.round(760*h/w),M=56,B=H-62,R=W-2*M;
+ const [w,h]=exportFormats[format],W=760,H=Math.round(760*h/w),M=100,B=Math.round(H*.79),R=W-2*M,top=Math.round(H*.23);
  const ctx=document.createElement('canvas').getContext('2d'),pages=[];let p,y;
  const font=(size,bold=false)=>ctx.font=(bold?'bold ':'')+size+'px Georgia, serif';
- function page(){p={title,W,H,commands:[]};pages.push(p);y=155}
+ function page(){p={title,W,H,commands:[]};pages.push(p);y=top}
  function ensure(n){if(y+n>B)page()}
  function textLines(lines,size,kind,lh=size*1.36,x=M){for(let line of lines){ensure(lh);p.commands.push({type:'text',x,y,text:line,size,kind});y+=lh}}
  function table(u){
@@ -52,42 +52,66 @@ function pageLayout(title,units,format){
  function cells(row,bold){font(fs,bold);return Array.from({length:count},(_,i)=>wrapExport(ctx,row[i]??'',cw-pad*2))}
  let head=cells(columns,true),headN=Math.max(...head.map(a=>a.length)),headH=headN*lh+pad*2;
  // Extremely long headers also use the lossless labeled representation.
- if(headH>(B-155)/3){for(let [i,row] of u.rows.entries()){font(18,true);textLines(wrapExport(ctx,'Entrée '+(i+1),R),18,'heading');for(let j=0;j<count;j++){font(17);textLines(wrapExport(ctx,columns[j]+' : '+exportText(row[j]),R),17,'body')}}return}
+ if(headH>(B-top)/3){for(let [i,row] of u.rows.entries()){font(18,true);textLines(wrapExport(ctx,'Entrée '+(i+1),R),18,'heading');for(let j=0;j<count;j++){font(17);textLines(wrapExport(ctx,columns[j]+' : '+exportText(row[j]),R),17,'body')}}return}
  function rowPart(ls,start,n,header){const height=n*lh+pad*2;ensure(height);p.commands.push({type:'rect',x:M,y,w:R,h:height,header});for(let j=0;j<count;j++)for(let k=0;k<n;k++){let t=ls[j][start+k];if(t!==undefined)p.commands.push({type:'text',x:M+j*cw+pad,y:y+pad+k*lh,text:t,size:fs,kind:header?'heading':'body'})}y+=height}
  ensure(headH+lh+pad*2);rowPart(head,0,headN,true);
  for(const row of u.rows){let ls=cells(Array.isArray(row)?row:[row],false),n=Math.max(...ls.map(a=>a.length)),off=0;
- if(n*lh+pad*2<=B-155-headH && y+n*lh+pad*2>B){page();rowPart(head,0,headN,true)}
+ if(n*lh+pad*2<=B-top-headH && y+n*lh+pad*2>B){page();rowPart(head,0,headN,true)}
  while(off<n){let fit=Math.floor((B-y-pad*2)/lh);if(fit<1){page();rowPart(head,0,headN,true);fit=Math.floor((B-y-pad*2)/lh)}let take=Math.min(n-off,fit);if(take<1)throw Error('Tableau impossible à paginer.');rowPart(ls,off,take,false);off+=take;if(off<n){page();rowPart(head,0,headN,true)}}
  }y+=14;
  }
  page();
- for(const u of units){if(u.kind==='table'){table(u);continue}let size=u.kind==='heading'?23:u.kind==='meta'?17:20;let lh=Math.ceil(size*1.42);font(size,u.kind==='heading');let lines=wrapExport(ctx,u.text,R);if(u.kind==='heading')ensure(Math.min(lines.length*lh+32,B-155));textLines(lines,size,u.kind,lh);y+=u.kind==='meta'?5:12}
+ for(const u of units){if(u.kind==='table'){table(u);continue}let size=u.kind==='heading'?23:u.kind==='meta'?17:20;let lh=Math.ceil(size*1.42);font(size,u.kind==='heading');let lines=wrapExport(ctx,u.text,R);if(u.kind==='heading')ensure(Math.min(lines.length*lh+32,B-top));textLines(lines,size,u.kind,lh);y+=u.kind==='meta'?5:12}
  return pages;
 }
 async function editionImage(src){if(!safeImage({src}))return null;let im=new Image();im.src=src;try{await im.decode();return im}catch{return null}}
+const editionArtCache=new Map();
+async function editionThemeImage(theme,kind,custom){
+ if(safeImage({src:custom}))return editionImage(custom);
+ const url=themeAsset(theme,kind);
+ if(!editionArtCache.has(url)){
+  if(editionArtCache.size>=4)editionArtCache.delete(editionArtCache.keys().next().value);
+  editionArtCache.set(url,(async()=>{let im=new Image();im.src=url;try{await im.decode();return im}catch{editionArtCache.delete(url);return null}})());
+ }
+ return editionArtCache.get(url);
+}
 function drawCoverImage(ctx,im,w,h){if(!im)return;let s=Math.max(w/im.width,h/im.height);ctx.drawImage(im,(w-im.width*s)/2,(h-im.height*s)/2,im.width*s,im.height*s)}
 async function renderEditionPage(p,i,total,request,format,quality){
  const [w,h]=exportFormats[format],c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.scale(w/p.W,h/p.H);let W=p.W,H=p.H;
  const theme=bookThemes[request.theme]||bookThemes.Arkanum;
  let grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,theme[0]);grad.addColorStop(1,theme[1]);ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
- const bg=await editionImage(p.cover?request.cover:request.background);if(bg){drawCoverImage(ctx,bg,W,H);ctx.fillStyle='rgba(8,12,14,.82)';ctx.fillRect(0,0,W,H)}
- ctx.strokeStyle=theme[2];ctx.lineWidth=1.5;ctx.strokeRect(21,21,W-42,H-42);ctx.globalAlpha=.5;ctx.strokeRect(27,27,W-54,H-54);ctx.globalAlpha=1;
- ctx.textBaseline='top';ctx.fillStyle=theme[2];ctx.font='15px Georgia';ctx.fillText('A R K A N U M   ·   Archives arcaniques',56,43);
- const glyph=await editionImage(p.glyph);let titleWidth=glyph?W-190:W-112;ctx.font='bold 27px Georgia';let titleLines=wrapExport(ctx,p.title,titleWidth);let titleSize=27;while(titleLines.length>2&&titleSize>12){titleSize--;ctx.font='bold '+titleSize+'px Georgia';titleLines=wrapExport(ctx,p.title,titleWidth)}
- // Full long title is additionally present in the paginated content.
- if(titleLines.length>3)titleLines=titleLines.slice(0,2).concat('Voir le titre intégral ci-dessous');
- titleLines.forEach((s,j)=>ctx.fillText(s,56,70+j*(titleSize+3)));
- if(glyph){ctx.shadowColor=p.accent||theme[2];ctx.shadowBlur=14;ctx.drawImage(glyph,W-132,52,76,76);ctx.shadowBlur=0}
- ctx.beginPath();ctx.moveTo(56,143);ctx.lineTo(W-56,143);ctx.stroke();
- for(const d of p.commands){if(d.type==='rect'){ctx.fillStyle=d.header?'rgba(255,255,255,.12)':'rgba(0,0,0,.20)';ctx.fillRect(d.x,d.y,d.w,d.h);ctx.strokeStyle='rgba(220,205,170,.35)';ctx.strokeRect(d.x,d.y,d.w,d.h);continue}
- ctx.font=(d.kind==='heading'?'bold ':'')+d.size+'px Georgia';ctx.fillStyle=d.kind==='heading'?theme[2]:d.kind==='meta'?'#d8d5c9':'#f1efe6';ctx.fillText(d.text,d.x,d.y);
+ const custom=p.cover?request.cover:request.background,bg=await editionThemeImage(request.theme,p.cover?'cover':'background',custom);
+ const light=!p.cover&&bg&&!safeImage({src:custom})&&lightThemePage(request.theme),ink=light?'#543b23':theme[2],body=light?'#211d19':'#f1efe6',meta=light?'#40342b':'#d8d5c9';
+ ctx.textBaseline='top';
+ if(p.cover){
+  if(bg)drawCoverImage(ctx,bg,W,H);
+  let titleY=H*.25, band=ctx.createLinearGradient(0,H*.13,0,H*.46);band.addColorStop(0,'rgba(0,0,0,0)');band.addColorStop(.38,'rgba(0,0,0,.60)');band.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=band;ctx.fillRect(0,H*.13,W,H*.33);
+  ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=10;ctx.fillStyle='#ffecc5';ctx.font='16px Georgia';ctx.fillText('A R K A N U M',W/2,titleY-30);
+  let size=42,lines=[];do{ctx.font='bold '+size+'px Georgia';lines=wrapExport(ctx,p.title,W*.78);if(lines.length<=3||size<=18)break;size--}while(true);
+  if(lines.length>3)lines=lines.slice(0,2).concat('Voir la présentation');
+  lines.forEach((s,j)=>ctx.fillText(s,W/2,titleY+j*(size*1.14)));
+  ctx.font='17px Georgia';ctx.fillText(request.items.length+(request.items.length===1?' entrée':' entrées'),W/2,titleY+lines.length*size*1.14+12);ctx.shadowBlur=0;
+ }else{
+  if(bg){ctx.drawImage(bg,0,0,W,H);if(safeImage({src:custom})){ctx.fillStyle='rgba(8,12,14,.82)';ctx.fillRect(0,0,W,H)}}
+  else {ctx.strokeStyle=ink;ctx.lineWidth=1.5;ctx.strokeRect(21,21,W-42,H-42)}
+  const M=100, top=Math.round(H*.23),headerY=Math.round(H*.125);
+  ctx.fillStyle=ink;ctx.font='15px Georgia';ctx.fillText('A R K A N U M   ·   Archives arcaniques',M,headerY);
+  const glyph=await editionImage(p.glyph);let titleWidth=glyph?W-2*M-90:W-2*M;let titleSize=27,titleLines;
+  do{ctx.font='bold '+titleSize+'px Georgia';titleLines=wrapExport(ctx,p.title,titleWidth);if(titleLines.length<=2||titleSize<=12)break;titleSize--}while(true);
+  if(titleLines.length>2)titleLines=[titleLines[0],'Voir le titre intégral ci-dessous'];
+  titleLines.forEach((s,j)=>ctx.fillText(s,M,headerY+24+j*(titleSize+3)));
+  if(glyph){ctx.shadowColor=p.accent||theme[2];ctx.shadowBlur=14;ctx.drawImage(glyph,W-M-62,headerY+4,62,62);ctx.shadowBlur=0}
+  ctx.strokeStyle=ink;ctx.beginPath();ctx.moveTo(M,top-12);ctx.lineTo(W-M,top-12);ctx.stroke();
+  for(const d of p.commands){if(d.type==='rect'){ctx.fillStyle=light?(d.header?'rgba(130,100,45,.18)':'rgba(255,255,255,.16)'):(d.header?'rgba(255,255,255,.12)':'rgba(0,0,0,.20)');ctx.fillRect(d.x,d.y,d.w,d.h);ctx.strokeStyle=light?'rgba(75,55,30,.4)':'rgba(220,205,170,.35)';ctx.strokeRect(d.x,d.y,d.w,d.h);continue}
+   ctx.font=(d.kind==='heading'?'bold ':'')+d.size+'px Georgia';ctx.fillStyle=d.kind==='heading'?ink:d.kind==='meta'?meta:body;ctx.fillText(d.text,d.x,d.y);
+  }
+  ctx.font='14px Georgia';ctx.fillStyle=meta;ctx.textAlign='right';ctx.fillText((i+1)+' / '+total,W-M,Math.round(H*.815));
  }
- ctx.font='14px Georgia';ctx.fillStyle='#ded9cc';ctx.textAlign='right';ctx.fillText((i+1)+' / '+total,W-56,H-46);
  const blob=await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('JPEG indisponible')),'image/jpeg',quality));c.width=c.height=1;return blob;
 }
 function buildEdition(request,format){
  let pages=[];const add=(title,units,extra={})=>{pages.push(...pageLayout(title,[{kind:'heading',text:title},...units],format).map(p=>({...p,...extra})))};
- if(request.book){add(request.title,[{kind:'body',text:request.description||''},{kind:'meta',text:request.items.length+' entrées'}],{cover:true});add('Sommaire',request.items.map((x,i)=>({kind:'body',text:(i+1)+'. '+(x.chapter?x.chapter+' — ':'')+x.record.nom})))}
+ if(request.book){const [w,h]=exportFormats[format];pages.push({title:request.title,W:760,H:Math.round(760*h/w),commands:[],cover:true});if(request.description||request.title.length>80)add('Présentation',[{kind:'heading',text:request.title},{kind:'body',text:request.description||''}]);add('Sommaire',request.items.map((x,i)=>({kind:'body',text:(i+1)+'. '+(x.chapter?x.chapter+' — ':'')+x.record.nom})))}
  for(const item of request.items)add(item.record.nom,[...(item.chapter?[{kind:'meta',text:item.chapter}]:[]),...exportUnits(item.record,item.notes)],{glyph:item.record.src,accent:accent(item.record)});
  return pages;
 }
