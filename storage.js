@@ -1,11 +1,15 @@
-/* Arkanum 0.8.1 — local persistence. No network transfer of private data. */
+/* Arkanum 1.0 — local persistence. No network transfer of private data. */
 'use strict';
 const ARK_DB='arkanum-local-v1', ARK_STORE='state';
 let arkDb=null, arkReady=false, arkBusy=false, arkSaveUrl=null, arkImported=false;
 const arkStatus=t=>{$('storage-status').textContent=t};
 const arkClean=x=>{const {index,...rest}=x;return rest};
 const arkBase=()=>baseRecords.filter(x=>!x.id.startsWith('P-')).map(arkClean);
-const arkPrefs=()=>({largeReading:document.body.classList.contains('large-reading')});
+const ARK_REVISION='1.0.0';
+const arkCanonical=arkBase();
+const arkCatalogue=(records)=>arkMerge(arkCanonical,records).map(x=>typeof arkApplyRevision==='function'?arkApplyRevision(x):x);
+const arkPrefs=()=>({largeReading:document.body.classList.contains('large-reading'),motionEnabled:$('motion-enabled').checked,motionQuality:$('am-quality')?.value||'balanced'});
+function arkApplyPrefs(p){document.body.classList.toggle('large-reading',!!p.largeReading);if(typeof p.motionEnabled==='boolean'){ $('motion-enabled').checked=p.motionEnabled;$('motion-enabled').dispatchEvent(new Event('change'))}if(['minimal','balanced','immersive'].includes(p.motionQuality)&&$('am-quality')){$('am-quality').value=p.motionQuality;$('am-quality').dispatchEvent(new Event('change'))}}
 const arkLegacyKeys={personal:personalKey,books:bookKey,favorites:'arkanum:favorites',preferences:'arkanum:preferences:v1'};
 function arkMirror(key,value){try{localStorage.setItem(arkLegacyKeys[key],JSON.stringify(value));return true}catch{return false}}
 function arkOpen(){
@@ -73,6 +77,7 @@ persistPersonal=async function(next){if(await arkSaveUser('personal',next)){pers
 saveBooks=async function(next){if(await arkSaveUser('books',next)){books=next;return true}bookStatus('Grimoire non enregistré : stockage indisponible ou occupé.');return false};
 toggleFavorite=async function(id){const next=new Set(favorites);if(next.has(id))next.delete(id);else next.add(id);if(!(await arkSaveUser('favorites',[...next]))){message('Favori non enregistré. Réessaie.');return}favorites=next;if(tab==='favorites')render();else detail(data.find(x=>x.id===id))};
 document.addEventListener('click',e=>{if(e.target.closest('#font-record'))void arkSaveUser('preferences',arkPrefs())});
+document.addEventListener('change',e=>{if(arkReady&&['motion-enabled','am-quality'].includes(e.target.id))void arkSaveUser('preferences',arkPrefs())});
 async function arkLoadFile(file){
  if(!file||!arkReady||arkBusy)return;
  arkBusy=true;$('import').disabled=true;$('storage-restore').disabled=true;
@@ -89,9 +94,10 @@ async function arkLoadFile(file){
    const records=arkValidateRecords(incoming);
    catalogue=arkMerge(records.filter(x=>!x.id.startsWith('P-')),arkBase());pers=arkMerge(personal,records.filter(x=>x.id.startsWith('P-')));nextBooks=books;nextFavorites=[...favorites];prefs=arkPrefs();
   }
-  await arkWrite({catalogue,personal:pers,books:nextBooks,favorites:nextFavorites,preferences:prefs});
+  catalogue=arkCatalogue(catalogue);
+  await arkWrite({catalogue,catalogueRevision:ARK_REVISION,personal:pers,books:nextBooks,favorites:nextFavorites,preferences:prefs});
   arkImported=true;personal=pers;books=nextBooks;favorites=new Set(nextFavorites);
-  document.body.classList.toggle('large-reading',!!prefs.largeReading);
+  arkApplyPrefs(prefs);
   for(const [k,v] of Object.entries({personal:pers,books:nextBooks,favorites:nextFavorites,preferences:prefs}))arkMirror(k,v);
   arkInitialize(catalogue);arkDisplay();message('Base et données personnelles enregistrées : '+data.length+' fiches.');if($('storage-dialog').open)arkStatus('Restauration réussie. '+data.length+' fiches disponibles. Données existantes préservées.');
  }catch(e){message(e.message||'Restauration impossible.');arkStatus(e.message||'Restauration impossible.')}
@@ -106,7 +112,7 @@ $('storage-close').onclick=()=>$('storage-dialog').close();
 $('storage-export').onclick=()=>{
  if(!arkReady||arkBusy){arkStatus('Attends la fin de l’enregistrement.');return}
  try{
-  const payload={format:'Arkanum-Global',version:1,createdAt:new Date().toISOString(),catalogue:arkBase(),personal:personal.map(arkClean),books,favorites:[...favorites],preferences:arkPrefs()};
+  const payload={format:'Arkanum-Global',version:1,catalogueRevision:ARK_REVISION,createdAt:new Date().toISOString(),catalogue:arkBase(),personal:personal.map(arkClean),books,favorites:[...favorites],preferences:arkPrefs()};
   const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
   if(arkSaveUrl)URL.revokeObjectURL(arkSaveUrl);arkSaveUrl=URL.createObjectURL(blob);
   const a=$('storage-download');a.href=arkSaveUrl;a.download='Arkanum-Sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';a.hidden=false;
@@ -116,15 +122,15 @@ $('storage-export').onclick=()=>{
 async function arkBoot(){
  document.body.inert=true;
  try{
-  arkDb=await arkOpen();const saved=await arkRead(['catalogue','personal','books','favorites','preferences']);
+  arkDb=await arkOpen();const saved=await arkRead(['catalogue','catalogueRevision','personal','books','favorites','preferences']);
   let migration={};
   if(saved.personal===undefined)migration.personal=personal;else personal=arkValidateRecords(saved.personal,'personal',true);
   if(saved.books===undefined)migration.books=books;else if(Array.isArray(saved.books)&&saved.books.every(validBook))books=saved.books;else throw Error('Grimoires stockés invalides.');
   if(saved.favorites===undefined)migration.favorites=[...favorites];else if(Array.isArray(saved.favorites)&&saved.favorites.every(x=>typeof x==='string'))favorites=new Set(saved.favorites);else throw Error('Favoris stockés invalides.');
   let prefs=saved.preferences;
   if(prefs===undefined){try{prefs=JSON.parse(localStorage.getItem(arkLegacyKeys.preferences)||'null')}catch{};prefs=prefs||{largeReading:false};migration.preferences=prefs}
-  document.body.classList.toggle('large-reading',!!prefs.largeReading);
-  if(saved.catalogue!==undefined){const stored=arkValidateRecords(saved.catalogue,'base',true);arkImported=true;arkInitialize(arkMerge(stored,arkBase()))}else arkInitialize(arkBase());
+  arkApplyPrefs(prefs);
+  if(saved.catalogue!==undefined){const stored=arkValidateRecords(saved.catalogue,'base',true);arkImported=true;const merged=arkCatalogue(stored);arkInitialize(merged);if(saved.catalogueRevision!==ARK_REVISION||merged.length!==stored.length){migration.catalogue=merged;migration.catalogueRevision=ARK_REVISION}}else arkInitialize(arkCatalogue(arkBase()));
   if(Object.keys(migration).length)await arkWrite(migration);
   arkDisplay();
   try{if(await navigator.storage?.persisted?.())$('storage-persistence').textContent='Stockage persistant accordé par le navigateur.'}catch{}

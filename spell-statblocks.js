@@ -10,6 +10,8 @@ const ArkanumStats=(()=>{
  const list=(...ids)=>({ids});
  const group=(types,max,opts={})=>({types,max,...opts});
  const rules={
+  'DD-372':{...list('awakened-tree'),mode:'grove',note:'Jusqu’à quatre gardiens. Profil de l’arbre éveillé, sans parole ; les gardiens ne peuvent pas quitter le bosquet.'},
+  'DM-222':{...list('giant-bat','giant-weasel','giant-spider','giant-crab','giant-octopus','giant-rat','giant-frog','giant-lizard','giant-poisonous-snake','giant-sea-horse','giant-owl','reef-shark'),mode:'familiar',note:'Choisir la version géante de l’espèce du familier ; le quipper devient un requin de récif. Les formes géantes non fournies restent à compléter.'},
   'DD-048':{...list('spider','weasel','cat','bat','owl','raven','crab','hawk','sea-horse','frog','lizard','octopus','rat','quipper','poisonous-snake'),mode:'familiar',note:'Le familier ne peut pas attaquer. Les autres actions restent possibles.'},
   'DD-122':{...list('warhorse','pony','camel','elk','mastiff'),mode:'mount',note:'Autres formes possibles avec accord du MJ.'},
   'DD-208':group(['fiend'],1,{sub:'demon',note:'Le jet sur le tableau du sort détermine le nombre et le FP (1, 1/2 ou 1/4) ; seuls les démons disponibles dans le SRD sont proposés.'}),
@@ -74,6 +76,7 @@ const ArkanumStats=(()=>{
   if(raw.attrs){for(let [k,v] of Object.entries(raw.attrs))if(!/^(Classe d.armure|Points de vie|Vitesse|Facteur de puissance)/i.test(k))c.properties.push([k,v]);c.ac=Object.entries(raw.attrs).find(([k])=>k.startsWith('Classe'))?.[1]||c.ac;c.hp=Object.entries(raw.attrs).find(([k])=>k.startsWith('Points'))?.[1]||c.hp;c.speed=raw.attrs.Vitesse||c.speed;c.fp=Object.entries(raw.attrs).find(([k])=>k.startsWith('Facteur'))?.[1]||c.fp}
   else {for(let [k,v] of [['Maitrises',raw.profs],['Sens',trSense(raw.sense)],['Langues',raw.languages],['Résistances',trArr(raw.resist)],['Immunités',trArr(raw.immune)],['Vulnérabilités',trArr(raw.vuln)],['Immunités aux états',trArr(raw.conditions)]])if(v?.length)c.properties.push([k,Array.isArray(v)?v.join(', '):v]);for(let [sec,arr] of [['Traits',raw.traits],['Actions',raw.actions],['Réactions',raw.reactions],['Actions légendaires',raw.legendary]])for(let b of arr||[])c.blocks.push(block(sec,trNames[b.name]||b.name,distText(b.desc)))}
   if(mode==='familiar'||mode==='mount'){c.meta=formType+' · '+(sizes[raw.size]||raw.size)+' · forme de '+c.name;c.note=mode==='familiar'?'Ne peut pas attaquer. Les actions d’attaque du profil de référence ne sont pas utilisables.':'Comprend une de vos langues ; télépathie selon le sort.';if(mode==='mount')c.stats[3]=Math.max(6,c.stats[3]);if(mode==='familiar')c.blocks=c.blocks.filter(b=>!/^Actions(?: légendaires)?$/.test(b.section)||!/(?:attaque|attack|morsure|bite|griffes|claws|talons|sting|serres)/i.test(b.name+' '+b.desc))}
+  if(mode==='grove'){c.properties=c.properties.filter(([k])=>k!=='Langues');c.properties.push(['Langues','Ne peut pas parler']);c.note='Gardien du bosquet : ne peut pas parler ni quitter la zone ; contrôle selon le sort.'}
   if(mode==='phantom'){c.speed='30 m';c.note='Disparaît si elle subit des dégâts.'}
   if(mode==='tenhp'){c.hp=10;c.note='Commence à terre.'}
   if(mode==='simulacrum'){c.hp=Math.floor(raw.hp/2);c.meta='Artificiel · '+(sizes[raw.size]||raw.size);c.note='Profil de référence du simulacre. Pas d’équipement initial ni récupération des emplacements.'}

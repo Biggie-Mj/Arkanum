@@ -1,0 +1,60 @@
+/* Arcane Motion • visual treatments adapted for Arkanum.
+ * React Bits inspiration and attribution: docs/ARCANE-MOTION.md, LICENSE-REACT-BITS.md.
+ * No global layout or pointer-event changes. Effects only decorate the existing UI. */
+:root{--am-gold:#e0bf85;--am-ease:cubic-bezier(.2,.72,.24,1);--am-fast:160ms;--am-enter:290ms}
+.am-quality{display:grid;gap:4px;padding:4px 6px 6px;color:#dce1dc;font-size:13px}
+.am-quality select{width:100%;min-height:44px;background:#111b20;border:1px solid #665c49;border-radius:7px;color:#f1e2c7;font-size:16px}
+.am-quality select:disabled{opacity:.55}
+.am-quality-note{color:#bdc7c7;font-size:11px;line-height:1.35}
+.am-ambient,.am-orbit,.am-border,.am-spark,.am-glare,.am-light,.am-wave{pointer-events:none;user-select:none}
+.am-ambient,.am-orbit,.am-border{position:absolute;inset:0;border-radius:inherit}
+.am-ambient{overflow:hidden;z-index:-1;isolation:isolate}
+.am-ambient::before,.am-ambient::after{content:"";position:absolute;inset:-25%;opacity:.25;background:radial-gradient(ellipse at 68% 28%,#bc9c6245,transparent 28%),radial-gradient(ellipse at 88% 65%,#5775ad38,transparent 36%);transform:translate3d(0,0,0)}
+.am-ambient::after{background:radial-gradient(ellipse at 80% 56%,#d1ac6740,transparent 38%);opacity:.2;transform:translate3d(4%,0,0)}
+.hero-body{position:relative}
+.am-orbit{inset:4%;z-index:0;opacity:.62;overflow:hidden}
+.am-orbit::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 25deg,transparent 0 57%,var(--glyph-glow,#e6e5dc) 72%,transparent 84%);-webkit-mask:radial-gradient(transparent 65%,#000 67% 70%,transparent 72%);mask:radial-gradient(transparent 65%,#000 67% 70%,transparent 72%)}
+.am-orbit::after{content:"";position:absolute;inset:8%;border-radius:50%;border:1px dashed var(--glyph-glow,#e6e5dc);opacity:.28}
+/* One aura per spell, retaining the actual glyph color rather than the school. */
+html[data-am-level] .sheet .sigil[data-arcane-glyph]{animation:none}
+html[data-am-level] .sheet .sigil-frame.am-visible .am-orbit::before{animation:am-orbit 8s linear infinite}
+html[data-am-level] .sheet .sigil-frame.am-visible .am-orbit::after{animation:am-orbit 22s linear infinite reverse}
+html[data-am-level] .sheet .sigil-frame.am-visible .am-orbit{animation:am-breathe 4.8s ease-in-out infinite}
+html[data-am-level=immersive] .hero.am-visible .am-ambient::before{animation:am-aurora 15s ease-in-out infinite alternate}
+html[data-am-level=immersive] .hero.am-visible .am-ambient::after{animation:am-aurora 21s ease-in-out infinite alternate-reverse}
+html[data-am-level=immersive] .hero.am-visible .am-mote{animation:am-mote var(--am-life,7s) ease-in-out infinite;animation-delay:var(--am-delay,0s)}
+.am-mote{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe5b6;box-shadow:0 0 6px #f4c985;opacity:0}
+.am-border{inset:1px;z-index:2;overflow:hidden;opacity:0}
+.am-border::before{content:"";position:absolute;inset:-120%;background:conic-gradient(transparent 65%,var(--am-energy,var(--am-gold)) 82%,transparent 91%);animation:am-orbit 2.2s linear 1}
+.am-border{-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;padding:1px}
+.am-surface{position:relative}
+.am-glare,.am-light,.am-wave{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:3}
+.am-glare::before{content:"";position:absolute;inset:-65%;background:linear-gradient(110deg,transparent 39%,var(--am-energy,var(--am-gold)) 50%,transparent 61%);opacity:.54;transform:translateX(-65%)}
+.am-glare.am-running::before{animation:am-glare 620ms var(--am-ease) both}
+.am-light{background:radial-gradient(circle 115px at var(--am-x,50%) var(--am-y,50%),var(--am-energy,var(--am-gold)),transparent 85%);mix-blend-mode:screen;opacity:0}
+.am-wave::before{content:"";position:absolute;left:var(--am-x,50%);top:var(--am-y,50%);width:15px;height:15px;border:1px solid var(--am-energy,var(--am-gold));border-radius:50%;transform:translate(-50%,-50%);animation:am-wave 390ms var(--am-ease) both}
+.am-spark{position:fixed;z-index:2147483646;width:1px;height:1px;overflow:visible}
+.am-spark > span:not(.am-spark-ring){position:absolute;left:0;top:0;width:var(--am-w,9px);height:2px;border-radius:99px;background:var(--am-energy,var(--am-gold));box-shadow:0 0 5px var(--am-energy,var(--am-gold));transform-origin:0 50%}
+.am-spark > span.am-star:not(.am-spark-ring){width:5px;height:5px;border-radius:0;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%)}
+.am-spark .am-spark-ring{position:absolute;inset:auto;width:20px;height:20px;left:-10px;top:-10px;border:1px solid var(--am-energy,var(--am-gold));border-radius:50%}
+html[data-am-level] .school-card:active,html[data-am-level] .row:active{scale:.988}
+html[data-am-level] .nav button:active,html[data-am-level] .catalog-tools button:active,html[data-am-level] .primary:active{scale:.975}
+html[data-am-level] .school-card,html[data-am-level] .row,html[data-am-level] .nav button,html[data-am-level] .catalog-tools button,html[data-am-level] .primary{transition:scale var(--am-fast) var(--am-ease),background-color var(--am-fast),border-color var(--am-fast),color var(--am-fast)}
+html[data-am-level] .sheet.art-reveal .top{animation:none}
+html[data-am-level=minimal] .am-orbit,html[data-am-level=minimal] .am-ambient{display:none}
+html[data-am-level=balanced] .am-mote{display:none}
+html[data-am-level] .am-shine{background-image:linear-gradient(105deg,#d9bc86 30%,#fff5d8 49%,#eacda0 52%,#d9bc86 66%);background-size:230% 100%;background-position:100% center;-webkit-background-clip:text;background-clip:text;color:#e0c493;-webkit-text-fill-color:transparent;animation:am-shiny 900ms ease-out both}
+@keyframes am-orbit{to{transform:rotate(1turn)}}
+@keyframes am-breathe{50%{opacity:.34;transform:scale(.97)}}
+@keyframes am-aurora{to{transform:translate3d(-9%,5%,0) scale(1.09)}}
+@keyframes am-mote{0%,100%{opacity:0;transform:translateY(12px)}35%{opacity:.55}80%{opacity:0;transform:translateY(-28px)}}
+@keyframes am-glare{0%{transform:translateX(-65%);opacity:0}25%{opacity:.22}75%{opacity:.18}100%{transform:translateX(65%);opacity:0}}
+@keyframes am-wave{0%{transform:translate(-50%,-50%) scale(.3);opacity:.75}100%{transform:translate(-50%,-50%) scale(9);opacity:0}}
+@keyframes am-shiny{0%{background-position:100% center}100%{background-position:0 center}}
+html[data-am-paused] .am-orbit,html[data-am-paused] .am-orbit::before,html[data-am-paused] .am-orbit::after,html[data-am-paused] .am-ambient::before,html[data-am-paused] .am-ambient::after,html[data-am-paused] .am-mote{animation-play-state:paused!important}
+html[data-arcane-motion=off] .am-ambient,html[data-arcane-motion=off] .am-orbit,html[data-arcane-motion=off] .am-spark,html[data-arcane-motion=off] .am-glare,html[data-arcane-motion=off] .am-light,html[data-arcane-motion=off] .am-border,html[data-arcane-motion=off] .am-wave{display:none!important}
+html[data-arcane-motion=off] .am-shine{-webkit-text-fill-color:currentColor;background:none}
+@media(prefers-reduced-motion:reduce){.am-ambient,.am-orbit,.am-spark,.am-glare,.am-light,.am-border,.am-wave{display:none!important}.am-shine{-webkit-text-fill-color:currentColor!important;background:none!important}html[data-am-level] button:active{scale:1}}
+@media(forced-colors:active){.am-shine{-webkit-text-fill-color:currentColor!important;background:none!important}}
+
+html[data-am-modal] .hero .am-ambient::before,html[data-am-modal] .hero .am-ambient::after,html[data-am-modal] .hero .am-mote,html[data-am-modal] #workspace .am-orbit,html[data-am-modal] #workspace .am-orbit::before,html[data-am-modal] #workspace .am-orbit::after{animation-play-state:paused!important}

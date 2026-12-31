@@ -48,15 +48,13 @@ function pageLayout(title,units,format,style='arcane',extra={}){
  const ctx=document.createElement('canvas').getContext('2d'),pages=[];let p,y,top;
  const font=(size,bold=false,serif=false)=>ctx.font=editionFont(size,bold,serif);
  function page(){
-  const first=!pages.length, titleWidth=R-(first&&extra.glyph?76:0);
+  const first=!pages.length, glyphSize=extra.glyph?(first?68:54):0, titleX=M+(glyphSize?glyphSize+19:0), titleWidth=W-M-titleX;
   font(first?31:21,true,true);let size=first?31:21,lines=wrapExport(ctx,title,titleWidth);
-  // A continuation need not repeat a very long title; the full title is on the first page.
-  if(!first&&lines.length>2){lines=['Suite de la fiche'];}
   if(first&&lines.length*size*1.12>H*.28){size=24;font(size,true,true);lines=wrapExport(ctx,title,titleWidth)}
   if(lines.length*size*1.12>H*.42)throw Error('Titre trop long : raccourcis le nom de la fiche.');
-  const titleY=first?45:33, headerEnd=Math.max(titleY+lines.length*size*1.12+12,first&&extra.glyph?110:0);
+  const glyphY=first?31:24, titleY=Math.max(first?45:33,glyphSize?glyphY+(glyphSize-lines.length*size*1.12)/2:0), headerEnd=Math.max(titleY+lines.length*size*1.12+12,glyphSize?glyphY+glyphSize+15:0);
   top=headerEnd+13;y=top;
-  p={title,W,H,M,commands:[],first,titleY,titleLines:lines,titleSize:size,headerEnd,style,...extra};pages.push(p)
+  p={title,W,H,M,commands:[],first,titleX,glyphSize,glyphY,titleY,titleLines:lines,titleSize:size,headerEnd,style,...extra};pages.push(p)
  }
  function ensure(n){if(y+n>B&&y>top)page()}
  function textLines(lines,size,kind,lh=size*st.leading,x=M,maxW=R){for(let line of lines){ensure(lh);p.commands.push({type:'text',x,y,text:line,size,kind,maxW});y+=lh}}
@@ -120,8 +118,14 @@ async function renderEditionPage(p,i,total,request,format,quality,preview=false)
   if(bg){let header=Math.min(p.headerEnd+4,H*.45);editionCrop(ctx,bg,0,0,W,header);let grad=ctx.createLinearGradient(0,0,W,0);grad.addColorStop(0,'rgba(9,16,21,.94)');grad.addColorStop(.7,'rgba(9,16,21,.74)');grad.addColorStop(1,'rgba(9,16,21,.30)');ctx.fillStyle=grad;ctx.fillRect(0,0,W,header)}
   ctx.fillStyle=ink;ctx.fillRect(M,p.headerEnd+2,W-2*M,2);
   ctx.font=editionFont(12,true);ctx.fillStyle=meta;ctx.fillText(p.first?'ARKANUM  /  '+(p.eyebrow||'ARCHIVES ARCANIQUES').toUpperCase():'ARKANUM  /  SUITE',M,p.first?21:13);
-  ctx.fillStyle=body;ctx.font=editionFont(p.titleSize,true,true);p.titleLines.forEach((t,j)=>ctx.fillText(t,M,p.titleY+j*p.titleSize*1.12));
-  if(p.first&&p.glyph){let glyph=await editionImage(p.glyph);if(glyph){ctx.save();if(arcane){ctx.shadowColor=typeof ArcaneGlow!=='undefined'?ArcaneGlow.color(glyph):'#e6e5dc';ctx.shadowBlur=12}if(light){ctx.fillStyle='#28353b';ctx.fillRect(W-M-67,34,67,67)}ctx.drawImage(glyph,W-M-62,36,62,62);ctx.restore()}}
+  ctx.fillStyle=body;ctx.font=editionFont(p.titleSize,true,true);p.titleLines.forEach((t,j)=>ctx.fillText(t,p.titleX||M,p.titleY+j*p.titleSize*1.12));
+  if(p.glyph){const glyph=await editionImage(p.glyph);if(glyph){
+   const g=p.glyphSize||68,x=M,y=p.glyphY||31,cx=x+g/2,cy=y+g/2,glow=typeof ArcaneGlow!=='undefined'?ArcaneGlow.color(glyph):'#e6e5dc';
+   ctx.save();
+   if(light){ctx.fillStyle='#18252c';ctx.beginPath();ctx.arc(cx,cy,g*.55,0,Math.PI*2);ctx.fill()}
+   const aura=ctx.createRadialGradient(cx,cy,g*.12,cx,cy,g*.70);aura.addColorStop(0,glow);aura.addColorStop(1,'transparent');ctx.globalAlpha=.30;ctx.fillStyle=aura;ctx.fillRect(cx-g*.70,cy-g*.70,g*1.40,g*1.40);ctx.globalAlpha=1;
+   ctx.shadowColor=glow;ctx.shadowBlur=g*.24;ctx.drawImage(glyph,x,y,g,g);ctx.shadowBlur=g*.10;ctx.drawImage(glyph,x,y,g,g);ctx.shadowBlur=0;ctx.drawImage(glyph,x,y,g,g);ctx.restore();
+  }}
   for(const d of p.commands){
    if(d.type==='rect'||d.type==='fact'){ctx.fillStyle=light?(d.header?'#e7ebed':d.type==='fact'?'#f2f4f4':'#fafafa'):(d.header?'#304047':d.type==='fact'?'#202e34':'#1a252b');ctx.fillRect(d.x,d.y,d.w,d.h);ctx.strokeStyle=light?'#c6cdd0':'#3e5057';ctx.lineWidth=.8;ctx.strokeRect(d.x,d.y,d.w,d.h);if(d.columns)for(let k=1;k<d.columns;k++){ctx.beginPath();ctx.moveTo(d.x+d.w*k/d.columns,d.y);ctx.lineTo(d.x+d.w*k/d.columns,d.y+d.h);ctx.stroke()}continue}
    ctx.font=editionFont(d.size,['heading','tablehead','label'].includes(d.kind),d.kind==='heading');ctx.fillStyle=d.kind==='heading'||d.kind==='label'?ink:d.kind==='meta'?meta:body;if(!light&&d.kind==='body'){let pos=0,xx=d.x;for(const m of d.text.matchAll(/\b\d+\s*d\s*\d+(?:\s*[+−-]\s*\d+)?\b/gi)){let prefix=d.text.slice(pos,m.index);ctx.fillStyle=body;ctx.fillText(prefix,xx,d.y);xx+=ctx.measureText(prefix).width;ctx.fillStyle=ink;ctx.fillText(m[0],xx,d.y);xx+=ctx.measureText(m[0]).width;pos=m.index+m[0].length}ctx.fillStyle=body;ctx.fillText(d.text.slice(pos),xx,d.y)}else ctx.fillText(d.text,d.x,d.y);
@@ -146,7 +150,7 @@ function editionUnits(x,notes){
    if(info.material?.costs.length)rep.push('Coût : '+info.material.costs.join(' / '));
    if(info.material?.consumption)rep.push(info.material.consumption);
    if(rep.length)units.splice(2,0,{kind:'heading',text:'Repères de jeu'},{kind:'meta',text:rep.join('  •  ')});
-   const prog=CodexSpell.evolution(x,info);if(prog&&['calculated','cantrip'].includes(prog.kind))units.push({kind:'heading',text:'Progression calculée'},{kind:'table',columns:[prog.label,'Effet'],rows:prog.rows.map(r=>[r.level,r.value])});
+   const prog=CodexSpell.evolution(x,info);if(prog&&['calculated','calculated-delta','cantrip'].includes(prog.kind))units.push({kind:'heading',text:'Progression calculée'},{kind:'table',columns:[prog.label,'Effet'],rows:prog.rows.map(r=>[r.level,r.value])});
   }
  }
  return units;

@@ -16,3 +16,7 @@ Les sorts personnels, grimoires, favoris et préférences sont migrés depuis le
 - Migration des données personnelles existantes, enregistrement transactionnel.
 - Export/restauration d’une sauvegarde globale.
 - Interface, illustrations et fonctionnalités 0.8 conservées.
+
+## Branche d’essai Arcane Motion 0.9.6
+
+Voir [les effets intégrés et le protocole de validation](docs/ARCANE-MOTION.md). Le réglage se trouve dans Atelier → Animations magiques. Cette version est à valider avant publication.

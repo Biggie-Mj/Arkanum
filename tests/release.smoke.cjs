@@ -1,0 +1,12 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox']});
+for(const [width,height] of [[390,844],[820,1180],[1180,820]]){
+const context=await b.newContext({viewport:{width,height},hasTouch:true,isMobile:width===390});const p=await context.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
+await p.goto(process.env.ARKANUM_URL||'http://127.0.0.1:8765/');await p.waitForFunction(()=>arkReady);
+const initial=await p.evaluate(()=>({n:data.length,canonical:arkCanonical.length,db:!!arkDb,motion:document.documentElement.dataset.amLevel}));assert.equal(initial.db,true);assert.equal(initial.motion,'balanced');assert.equal(initial.n,1248);
+await p.evaluate(async()=>{const x=arkClean(data[0]);const per={...x,id:'P-TEST',nom:'Personnel test'};await arkWrite({catalogue:[{...x,nom:'ANCIEN'}],personal:[per],favorites:[per.id],catalogueRevision:'0.8.1'})});
+await p.reload();await p.waitForFunction(()=>arkReady);const migrated=await p.evaluate(()=>({n:data.length,name:data.find(x=>x.id==='DD-001').nom,personal:data.some(x=>x.id==='P-TEST'),favorite:favorites.has('P-TEST')}));assert.equal(migrated.n,1249);assert.equal(migrated.name,'Amis');assert.ok(migrated.personal&&migrated.favorite);
+const exportResult=await p.evaluate(async()=>{const x=data[0];const pg=buildEdition({items:[{record:x,notes:'Long '.repeat(800)}],theme:'Arkanum'},'mobile','arcane');const blobs=await Promise.all(pg.slice(0,2).map((p,i)=>renderEditionPage(p,i,pg.length,{theme:'Arkanum'},'mobile',.85,true)));return {pages:pg.length,positions:pg.map(p=>[p.M,p.titleX,p.glyphSize]),bytes:blobs.map(b=>b.size)}});
+assert.ok(exportResult.pages>1);assert.ok(exportResult.positions.every(([m,t,g])=>g>0&&t>m+g));assert.ok(exportResult.bytes.every(n=>n>5000));
+await p.waitForFunction(()=>!!navigator.serviceWorker.controller,{},{timeout:45000});await context.setOffline(true);await p.close();const q=await context.newPage();q.on('pageerror',e=>errors.push(e.message));await q.goto(process.env.ARKANUM_URL||'http://127.0.0.1:8765/');await q.waitForFunction(()=>arkReady);assert.equal(await q.evaluate(()=>data.length),1249);assert.ok(await q.evaluate(()=>favorites.has('P-TEST')));assert.deepEqual(errors,[]);console.log(width,height,'PASS',JSON.stringify(exportResult));await context.close()
+}await b.close()})().catch(e=>{console.error(e);process.exit(1)});

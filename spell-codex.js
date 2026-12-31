@@ -54,11 +54,19 @@ const CodexSpell=(()=>{
   }
   const values=unique(info.damage,v=>v.value+'|'+v.kind);
   // Only calculate a single simple dice progression with a matching base and an explicit per-slot increment.
-  const inc=rule.match(/(?:les dégâts (?:supplémentaires )?(?:augmentent|sont augmentés) de\s*|\+\s*)(\d+)\s*d\s*(\d+)\s*(?:dégâts\s*)?(?:pour chaque niveau d[’']emplacement|par niveau d[’']emplacement)\s+au-delà du\s+(?:niveau\s+)?(\d+)/i);
+  const inc=rule.match(/(?:les dégâts (?:supplémentaires )?(?:augmentent|sont augmentés) de\s*|\+\s*)(\d+)\s*d\s*(\d+)\s*(?:dégâts\s*)?(?:(?:pour )?chaque niveau d[’']emplacement|par niveau d[’']emplacement)\s+au-delà du\s+(?:niveau\s+)?(\d+)/i);
   const base=values.length===1&&values[0].value.match(/^(\d+)d(\d+)$/);
   if(inc&&base&&Number(inc[3])===lvl&&inc[2]===base[2]&&!/(?:et les|ainsi que|en outre|ou bien|en plus|également)/i.test(rule)){
    return {kind:'calculated',label:'Emplacement',rows:Array.from({length:10-lvl},(_,i)=>({level:String(lvl+i),value:(Number(base[1])+i*Number(inc[1]))+'d'+base[2]+(values[0].kind==='type non précisé'?'':' · '+values[0].kind)})),rule};
   }
+  // Calculate only an explicitly stated increment, not a guessed total.
+  // This also handles spells whose base damage depends on a choice or saving throw.
+  const delta=rule.match(/^(?:À plus haut niveau\s*:\s*)?\+\s*(\d+)\s*d\s*(\d+)\s*(?:(?:de )?dégâts\s*)?(?:par|pour chaque) niveau d[’']emplacement au-delà du (?:niveau\s+)?(\d+)(?:e|er)?\.?\s*$/i);
+  if(delta&&Number(delta[3])===lvl){
+   return {kind:'calculated-delta',label:'Emplacement',rows:Array.from({length:10-lvl},(_,i)=>({level:String(lvl+i),value:i?'+'+(Number(delta[1])*i)+'d'+delta[2]+' · en plus de l’effet de base':'Effet de base'})),rule};
+  }
+  const count=rule.match(/(?:^À plus haut niveau\s*:\s*|vous pouvez (?:cibler|charmer) )(?:(un|une|deux|trois|quatre|\d+)\s+)(créatures?|cibles?|bêtes?|alliés?|bénéficiaires?|voyageurs?(?: autorisés?)?) supplémentaire[s]?\s*(?:par|pour chaque) niveau d[’']emplacement au-delà du (?:niveau\s+)?(\d+)(?:e|er)?\b/i);
+  if(count&&Number(count[3])===lvl){const n=({un:1,une:1,deux:2,trois:3,quatre:4})[count[1].toLowerCase()]||Number(count[1]);return {kind:'calculated-delta',label:'Emplacement',rows:Array.from({length:10-lvl},(_,i)=>({level:String(lvl+i),value:i?'+'+(n*i)+' · '+count[2]+' (en plus de la base)':'Effet de base'})),rule}}
   const step=rule.match(/(?:pour chaque|par) niveau d[’']emplacement\s+au-delà du\s+(?:niveau\s+)?(\d+)/i);
   return {kind:'rule',label:'Emplacement',rows:Array.from({length:10-lvl},(_,i)=>({level:String(lvl+i),value:i===0?'Effet de base':step&&Number(step[1])===lvl?'+'+i+' palier'+(i>1?'s':'')+' · appliquer la règle':'Voir la règle'})),rule};
  }
@@ -91,7 +99,7 @@ function codexProgress(p){
  const label=codexEl('label','codex-select-label',p.label),select=codexEl('select');select.setAttribute('aria-label',p.label);
  for(const r of p.rows){let opt=codexEl('option','',r.level);opt.value=r.level;select.append(opt)}label.append(select);head.append(label);box.append(head);
  const value=codexEl('div','codex-progress-value');box.append(value);
- const hint=codexEl('div','codex-progress-hint',p.kind==='rule'?'Règle d’évolution à appliquer selon le niveau choisi ; aucun calcul non vérifié.':p.kind==='calculated'?'Calcul dérivé de la règle d’évolution. Les autres conditions du sort restent applicables.':'Valeurs indiquées par la fiche ou sa table de progression.');box.append(hint);
+ const hint=codexEl('div','codex-progress-hint',p.kind==='rule'?'Règle d’évolution à appliquer selon le niveau choisi ; aucun calcul non vérifié.':p.kind==='calculated-delta'?'Supplément calculé à ajouter à l’effet de base ; les autres conditions restent applicables.':p.kind==='calculated'?'Calcul dérivé de la règle d’évolution. Les autres conditions du sort restent applicables.':'Valeurs indiquées par la fiche ou sa table de progression.');box.append(hint);
  if(p.rule){const d=codexEl('details','codex-prog-table'),rule=codexEl('p','codex-evolution-rule',p.rule);d.open=p.kind==='rule';d.append(codexEl('summary','','Règle d’évolution complète'),rule);box.append(d);codexHighlight(rule)}
  if(p.kind!=='rule'){
   const d=codexEl('details','codex-prog-table'),sum=codexEl('summary','','Voir tous les niveaux'),table=codexEl('table'),thead=codexEl('thead'),tr=codexEl('tr'),tbody=codexEl('tbody');['Niveau','Effet indiqué'].forEach(s=>tr.append(codexEl('th','',s)));thead.append(tr);
