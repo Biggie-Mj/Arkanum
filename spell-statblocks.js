@@ -145,7 +145,7 @@ const ArkanumStats=(()=>{
    }
    s.profile=current;if(current)output.append(profileCard(current))
   };
-  section.addEventListener('change',()=>{let other=$('sheet')?.querySelector('.codex-select-label select');if(other&&[...other.options].some(o=>o.value===String(s.slot))&&other.value!==String(s.slot)){other.value=String(s.slot);other.dispatchEvent(new Event('change'))}});redraw();return section
+  section.addEventListener('change',()=>{let other=section.closest('.sheet')?.querySelector('.codex-select-label select');if(other&&[...other.options].some(o=>o.value===String(s.slot))&&other.value!==String(s.slot)){other.value=String(s.slot);other.dispatchEvent(new Event('change'))}});redraw();return section
  }
  function exportProfile(x){let p=state.get(x.id)?.profile;if(!p){let d=ARKANUM_SUMMONS[x.id];if(d)p=dynamicProfile(d,d.variants[0],d.base,null,null);else {let arr=inlineProfiles(x);if(arr.length===1)p=arr[0];else if(rules[x.id]?.ids?.length===1){let raw=byId.get(rules[x.id].ids[0]);if(raw)p=srdProfile(raw,rules[x.id].mode,'Fée')}}}
   if(!p)return [];let out=[{kind:'heading',text:'Profil · '+p.name},{kind:'meta',text:p.meta||''},{kind:'meta',text:'CA '+p.ac+' · PV '+p.hp+' · FP '+p.fp+' · Vitesse '+p.speed},{kind:'table',columns:names,rows:[(p.stats||[]).map((v)=>v==null?'—':v+' ('+mod(v)+')')]}];if(p.note)out.push({kind:'body',text:p.note});for(let [k,v] of p.properties||[])if(v)out.push({kind:'meta',text:k+' : '+v});for(let b of p.blocks||[])out.push({kind:'body',text:b.section+' — '+[b.name,b.desc].filter(Boolean).join(' : ')});out.push({kind:'meta',text:p.source+(p.fallback?' · Texte original en anglais':'')});return out
