@@ -42,7 +42,7 @@ const editionStyles={
 };
 const editionRank=x=>x.type==='Sort'?(Number.isInteger(x.niveau)&&x.niveau>=0&&x.niveau<=9?(x.niveau===0?'NIVEAU 0 · SORT MINEUR':'NIVEAU '+x.niveau):'NIVEAU NON RENSEIGNÉ'):String(x.type||'Pouvoir').toUpperCase();
 const editionReference=x=>[x.nom_en,x.source,x.id].filter(Boolean).join(' • ');
-const editionMeta=x=>({glyph:x.src,accent:accent(x),art:recordArt(x),rank:editionRank(x),school:x.ecole||'',reference:editionReference(x)});
+const editionMeta=x=>({glyph:x.src,accent:accent(x),art:recordArt(x),rank:editionRank(x),school:x.ecole||'',reference:editionReference(x),rankGlyph:ArkanumGlyphs.record(x),schoolGlyph:ArkanumGlyphs.category(x.ecole),traditionGlyphs:(x.traditions||[]).map(t=>({name:t,src:ArkanumGlyphs.category(t)}))});
 const editionFont=(size,bold=false,serif=false)=>(bold?'bold ':'')+size+'px '+(serif?'Georgia, serif':'Arial, sans-serif');
 function pageLayout(title,units,format,style='arcane',extra={}){
  const [w,h]=exportFormats[format],W=760,H=Math.round(760*h/w),st=editionStyles[style],M=st.margin,R=W-2*M;
@@ -58,14 +58,18 @@ function pageLayout(title,units,format,style='arcane',extra={}){
   if(first&&lines.length*size*1.12>H*.28){size=24;font(size,true,true);lines=wrapExport(ctx,title,titleWidth)}
   if(lines.length*size*1.12>H*.42)throw Error('Titre trop long : raccourcis le nom de la fiche.');
   const glyphY=first?37:30, titleY=first?37:30, rankY=titleY+lines.length*size*1.12+6, rankSize=first?15:13;
-  font(rankSize,true); let rankLines=extra.rank?wrapExport(ctx,extra.rank,titleWidth-18):[],rankW=rankLines.length?Math.max(...rankLines.map(t=>ctx.measureText(t).width))+18:0,rankH=rankLines.length?rankLines.length*(rankSize+3)+10:0;
-  font(rankSize);const inlineSchool=!!extra.school&&rankW+12+ctx.measureText(extra.school).width<=titleWidth;
-  const schoolLines=extra.school?(inlineSchool?[extra.school]:wrapExport(ctx,extra.school,titleWidth)):[];
+  const rankIcon=extra.rankGlyph?29:0,schoolIcon=extra.schoolGlyph?26:0;
+  font(rankSize,true); let rankLines=extra.rank?wrapExport(ctx,extra.rank,titleWidth-18-rankIcon):[],rankW=rankLines.length?Math.max(...rankLines.map(t=>ctx.measureText(t).width))+18+rankIcon:0,rankH=rankLines.length?Math.max(rankLines.length*(rankSize+3)+10,rankIcon):0;
+  font(rankSize);const inlineSchool=!!extra.school&&rankW+12+schoolIcon+ctx.measureText(extra.school).width<=titleWidth;
+  const schoolLines=extra.school?(inlineSchool?[extra.school]:wrapExport(ctx,extra.school,titleWidth-schoolIcon)):[];
   const schoolY=inlineSchool?rankY+5:rankY+rankH+4;
-  const rankEnd=Math.max(rankY+rankH,schoolLines.length?schoolY+schoolLines.length*(rankSize+3):0);
+  let rankEnd=Math.max(rankY+rankH,schoolLines.length?schoolY+Math.max(schoolIcon,schoolLines.length*(rankSize+3)):0);
+  const traditionPositions=[];font(13);let tx=titleX,ty=rankEnd+5;
+  for(const tr of extra.traditionGlyphs||[]){const iw=tr.src?23:0,w=Math.min(titleWidth,ctx.measureText(tr.name).width+iw+12);if(tx+w>W-M&&tx>titleX){tx=titleX;ty+=25}traditionPositions.push({...tr,x:tx,y:ty,iw});tx+=w}
+  if(traditionPositions.length)rankEnd=ty+25;
   const headerEnd=Math.max(extra.rank?rankEnd+13:titleY+lines.length*size*1.12+12,glyphSize?glyphY+glyphSize+15:0);
   top=headerEnd+13;y=top;
-  p={title,W,H,M,commands:[],first,titleX,glyphSize,glyphY,titleY,titleLines:lines,titleSize:size,headerEnd,rankY,rankSize,rankLines,rankW,rankH,schoolLines,schoolY,inlineSchool,footerLines,footerX,footerTop,footerSize,style,...extra};pages.push(p)
+  p={title,W,H,M,commands:[],first,titleX,glyphSize,glyphY,titleY,titleLines:lines,titleSize:size,headerEnd,rankY,rankSize,rankLines,rankW,rankH,rankIcon,schoolIcon,schoolLines,schoolY,inlineSchool,traditionPositions,footerLines,footerX,footerTop,footerSize,style,...extra};pages.push(p)
  }
  function ensure(n){if(y+n>B&&y>top)page()}
  function textLines(lines,size,kind,lh=size*st.leading,x=M,maxW=R){for(let line of lines){ensure(lh);p.commands.push({type:'text',x,y,text:line,size,kind,maxW});y+=lh}}
@@ -100,6 +104,9 @@ function pageLayout(title,units,format,style='arcane',extra={}){
  }
  return pages;
 }
+const editionGlyphCache=new Map();
+async function editionGlyph(src){if(!/^assets\/glyphs\/[a-z0-9-]+\.webp$/.test(src||''))return null;if(!editionGlyphCache.has(src)){editionGlyphCache.set(src,(async()=>{const im=new Image();im.src=src;try{await im.decode();return im}catch{return null}})())}return editionGlyphCache.get(src)}
+async function drawEditionGlyph(ctx,src,x,y,n){const im=await editionGlyph(src);if(!im)return;ctx.save();ctx.shadowColor=typeof ArcaneGlow!=='undefined'?ArcaneGlow.color(im):'#e2c89b';ctx.shadowBlur=6;ctx.drawImage(im,x,y,n,n);ctx.restore()}
 async function editionImage(src){if(!safeImage({src}))return null;let im=new Image();im.src=src;try{await im.decode();return im}catch{return null}}
 const editionArtCache=new Map();
 async function editionAbstract(p,request){
@@ -133,9 +140,12 @@ async function renderEditionPage(p,i,total,request,format,quality,preview=false)
   if(p.rankLines?.length){
    ctx.fillStyle=light?'#e7ebed':'#26343a';ctx.fillRect(p.titleX,p.rankY,p.rankW,p.rankH);
    ctx.strokeStyle=ink;ctx.lineWidth=1;ctx.strokeRect(p.titleX,p.rankY,p.rankW,p.rankH);
-   ctx.fillStyle=light?'#17232b':'#f1f1ef';ctx.font=editionFont(p.rankSize,true);p.rankLines.forEach((t,j)=>ctx.fillText(t,p.titleX+9,p.rankY+5+j*(p.rankSize+3)));
-   ctx.fillStyle=meta;ctx.font=editionFont(p.rankSize);p.schoolLines.forEach((t,j)=>ctx.fillText(t,p.inlineSchool?p.titleX+p.rankW+12:p.titleX,p.schoolY+j*(p.rankSize+3)));
+   ctx.fillStyle=light?'#17232b':'#f1f1ef';ctx.font=editionFont(p.rankSize,true);p.rankLines.forEach((t,j)=>ctx.fillText(t,p.titleX+9+p.rankIcon,p.rankY+5+j*(p.rankSize+3)));
+   ctx.fillStyle=meta;ctx.font=editionFont(p.rankSize);p.schoolLines.forEach((t,j)=>ctx.fillText(t,(p.inlineSchool?p.titleX+p.rankW+12:p.titleX)+p.schoolIcon,p.schoolY+j*(p.rankSize+3)));
   }
+  if(p.rankGlyph)await drawEditionGlyph(ctx,p.rankGlyph,p.titleX+3,p.rankY+1,27);
+  if(p.schoolGlyph&&p.schoolLines.length)await drawEditionGlyph(ctx,p.schoolGlyph,p.inlineSchool?p.titleX+p.rankW+12:p.titleX,p.schoolY-5,24);
+  for(const tr of p.traditionPositions||[]){if(tr.src)await drawEditionGlyph(ctx,tr.src,tr.x,tr.y,22);ctx.fillStyle=meta;ctx.font=editionFont(13);ctx.fillText(tr.name,tr.x+tr.iw,tr.y+4)}
   if(p.glyph){const glyph=await editionImage(p.glyph);if(glyph){
    const g=p.glyphSize||68,x=M,y=p.glyphY||31,cx=x+g/2,cy=y+g/2,glow=typeof ArcaneGlow!=='undefined'?ArcaneGlow.color(glyph):'#e6e5dc';
    ctx.save();
