@@ -1,0 +1,18 @@
+/* Arkanum 1.0.3 — the academy's title system; local type for offline use. */
+@font-face{font-family:"Arkanum Cormorant";src:url("assets/fonts/cormorant-regular.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Arkanum Cormorant";src:url("assets/fonts/cormorant-bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Arkanum Roman";src:url("assets/fonts/roman-caps.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+:root{--serif:"Arkanum Cormorant",Georgia,serif;--arcane-display:"Arkanum Roman",Georgia,serif}
+h1,h2,h3,h4,h5{font-family:var(--serif)}
+h2,h3,.school-card h3,.sheet h2,.sheet h3{font-weight:700}
+.masthead .brand-word{font-family:var(--arcane-display);font-weight:400;letter-spacing:.13em}
+.brand .seal img{border-radius:0;object-fit:contain!important;box-shadow:none;filter:drop-shadow(0 0 3px #ffae3566) drop-shadow(0 0 9px #f4a54b37)}
+.hero h1{font-family:var(--arcane-display);font-weight:400;font-size:clamp(42px,5.1vw,76px);line-height:1.04;letter-spacing:.008em;color:#f4e6c6;text-shadow:0 0 18px #e4c18035,0 3px 14px #000;overflow-wrap:normal}
+.hero-body{min-width:0}
+.section-head h2{font-size:clamp(24px,2.7vw,34px);line-height:1.1}
+.sheet h2,.reader-front-inner h2,.reader-page h2{font-family:var(--serif);font-weight:700;overflow-wrap:anywhere}
+.row>span:not(.lv){font-family:var(--serif);font-size:clamp(17px,1.3vw,20px);font-weight:700;line-height:1.14}
+.row small,.row .lv{font-family:var(--sans);font-weight:400}
+#scriptorium h2,#books-dialog h2,#edition-dialog h2,#edition-title,.book-cover strong,.reader-front-inner h2{font-family:var(--serif);font-weight:700}
+@media(max-width:720px){.hero h1{font-size:clamp(31px,8.5vw,53px);letter-spacing:0;line-height:1.08}.section-head h2{font-size:25px}.masthead .brand-word{letter-spacing:.075em}.row>span:not(.lv){font-size:19px}}
+@media(max-width:360px){.hero h1{font-size:clamp(29px,8.3vw,34px)}.masthead .brand-word{letter-spacing:.04em}}
