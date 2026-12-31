@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('œ','oe').toLowerCase().replace(/[^a-z0-9]/g,'');
 const level=x=>x.niveau===null?x.type:x.niveau?'Niveau '+x.niveau:'Sort mineur';
-const palette={'Abjuration':['#80d9ff','DD-054','Protection et défense'],'Divination':['#e6d695','DD-069','Perception et clairvoyance'],'Enchantement':['#e2a8ff','DD-058','Esprit et influence'],'Évocation':['#ffac72','DD-199','Énergies et forces'],'Illusion':['#a7a5ff','DD-154','Apparences et mirages'],'Invocation':['#70e1c4','DD-438','Création et passage'],'Nécromancie':['#a6db8c','DD-193','Vie, mort et âme'],'Transmutation':['#f4cb77','DD-294','Matière et métamorphose']};
+const palette={'Abjuration':['#76bfff','DD-054','Protection et défense'],'Divination':['#efd078','DD-069','Perception et clairvoyance'],'Enchantement':['#ef9bdf','DD-058','Esprit et influence'],'Évocation':['#ff9671','DD-199','Énergies et forces'],'Illusion':['#aa9bff','DD-154','Apparences et mirages'],'Invocation':['#48d8c8','DD-438','Création et passage'],'Nécromancie':['#a0d46f','DD-193','Vie, mort et âme'],'Transmutation':['#e4ad55','DD-294','Matière et métamorphose']};
 const special=[["Magie runique","#66c7ff","Runique","Rune"],["Magie hiéroglyphique","#e9c286","Hiéroglyphique","Hiéroglyphe"],["Magie des anneaux","#c7b1ff","Anneaux","Sort"],["Magie hivernale","#95d9ff","Hivernale","Sort"],["Magie draconique","#ffac72","Draconique","Sort"],["Magie des ombres","#ba8cf0","Ombres","Sort"],["Magie mécanique","#9cdbd6","Mécanique","Sort"],["Magie du chaos","#e5a1ff","Chaos","Sort"],["Magie temporelle","#d7ca9d","Temporelle","Sort"],["Magie de l’apocalypse","#ff8a7a","Apocalypse","Sort"],["Magie du sang","#ff768d","Sang","Sort"],["Magie du Mythe","#e9c9ad","Mythe","Sort"],["Magie alchimique","#d8e394","Alchimique","Sort"],["Magie des labyrinthes","#e8c38b","Labyrinthes","Sort"],["Magie de l’illumination","#fff1c2","Illumination","Sort"],["Magie du Vide","#a4a7f9","Vide","Sort"],["Variantes de sorts","#b1b8ff","Variantes de sorts","Sort"],["Magie fiélonne","#ff987f","Fiélonne","Sort"],["Rituels elfiques","#a4e7a5","Rituels elfiques","Sort"],["Magie angélique","#ffe5b1","Angélique","Sort"]];
 const artKeys=new Set([...Object.keys(palette),...special.map(t=>t[0]),'repertoire','accueil','scriptorium','grimoires'].map(norm));
 const artURL=label=>'url("assets/interface/'+(artKeys.has(norm(label))?norm(label):'repertoire')+'.webp")';
@@ -11,7 +11,7 @@ function recordArt(x){if(x.type==='Rune')return 'Magie runique';if(x.type==='Hi�
 
 const accent=x=>x.type==='Rune'?'#66c7ff':x.type==='Hiéroglyphe'?'#e9c286':palette[x.ecole]?.[0]||traditionTheme(x.traditions?.[0])?.[1]||'#e3c18b';
 const safeImage=x=>typeof x?.src==='string'&&/^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(x.src);
-const icon=(x,cls='')=>safeImage(x)?'<img alt="" decoding="async" class="'+cls+'" src="'+x.src+'">':'<span class="placeholder" aria-hidden="true">✦</span>';
+const icon=(x,cls='')=>safeImage(x)?'<img alt="" decoding="async" data-arcane-glyph loading="'+(cls==='sigil'?'eager':'lazy')+'" class="'+cls+'" src="'+x.src+'">':'<span class="placeholder" aria-hidden="true">✦</span>';
 const meta=(k,v)=>'<div><small>'+esc(k)+'</small>'+esc(v||'—')+'</div>',note=t=>'<div class="note">'+esc(t)+'</div>',chips=a=>'<div class="chips">'+a.map(c=>'<span>'+esc(c)+'</span>').join('')+'</div>';
 let favorites=new Set();try{favorites=new Set(JSON.parse(localStorage.getItem('arkanum:favorites')||'[]'))}catch{};
 function toggleFavorite(id){if(favorites.has(id))favorites.delete(id);else favorites.add(id);try{localStorage.setItem('arkanum:favorites',JSON.stringify([...favorites]))}catch{message('Favori conservé pour cette session seulement.')}if(tab==='favorites')render();else detail(data.find(x=>x.id===id));}
@@ -40,7 +40,7 @@ function clearFilters(){document.querySelectorAll('#filters input,#filters selec
 function detail(x){
  const sheet=$('sheet');if(!x){sheet.style.removeProperty('--spell-art');sheet.style.removeProperty('--accent');sheet.innerHTML='<h2>Aucun résultat</h2><p>Modifiez la recherche ou importez votre catalogue.</p>';return}
  current=x.id;sheet.style.setProperty('--accent',accent(x));sheet.style.setProperty('--spell-art',artURL(recordArt(x)));
- let html='<div class="eyebrow"><span>'+esc(x.source)+'</span><span>'+esc(x.id)+'</span></div><div class="top"><div class="sigil-frame">'+icon(x,'sigil')+'</div><div><h2>'+esc(x.nom)+'</h2><div class="sub">'+[level(x),x.ecole,x.nom_en].filter(Boolean).map(esc).join(' · ')+'</div></div></div>';
+ let html='<div class="eyebrow"><span>'+esc(x.source)+'</span><span>'+esc(x.id)+'</span></div><div class="top"><div class="sigil-frame">'+icon(x,'sigil')+'</div><div><h2>'+esc(x.nom)+'</h2><div class="sub">'+[level(x),x.nom_en].filter(Boolean).map(esc).join(' · ')+'</div></div></div>';
  html+='<div class="traits">'+[x.ecole||x.type,x.rituel?'Rituel':'',x.concentration?'Concentration':'',...x.traditions].filter(Boolean).map((t,i)=>'<span class="'+(i===0?'accent':'')+'">'+esc(t)+'</span>').join('')+'</div>';
  if(x.type==='Sort')html+='<div class="meta">'+meta('Incantation',x.incantation)+meta('Portée',x.portee)+meta('Durée',x.duree)+meta('Composantes',x.composantes)+'</div><div class="label-line">Classes</div>'+chips(x.classes)+(x.source==='D&D'?'<small>Classes à vérifier</small>':'');
  else html+='<p>'+esc(x.sens)+'</p>'+note([x.acces,x.regle].filter(Boolean).join(' '));
@@ -69,3 +69,4 @@ $('list').onscroll=()=>{let b=$('list');if(b.scrollHeight-b.scrollTop-b.clientHe
 $('import').onclick=()=>$('file').click();$('file').onchange=e=>importFile(e.target.files[0]);
 if(typeof ResizeObserver==='function'){const mast=document.querySelector('.masthead');new ResizeObserver(()=>document.documentElement.style.setProperty('--masthead-height',Math.ceil(mast.getBoundingClientRect().height)+'px')).observe(mast)}
 if(data.length)initialize(data);else{configure();go('home')}
+
