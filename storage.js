@@ -5,7 +5,7 @@ let arkDb=null, arkReady=false, arkBusy=false, arkSaveUrl=null, arkImported=fals
 const arkStatus=t=>{$('storage-status').textContent=t};
 const arkClean=x=>{const {index,...rest}=x;return rest};
 const arkBase=()=>baseRecords.filter(x=>!x.id.startsWith('P-')).map(arkClean);
-const ARK_REVISION='1.0.0';
+const ARK_REVISION='1.0.1';
 const arkCanonical=arkBase();
 const arkCatalogue=(records)=>arkMerge(arkCanonical,records).map(x=>typeof arkApplyRevision==='function'?arkApplyRevision(x):x);
 const arkPrefs=()=>({largeReading:document.body.classList.contains('large-reading'),motionEnabled:$('motion-enabled').checked,motionQuality:$('am-quality')?.value||'balanced'});
@@ -60,7 +60,7 @@ function arkValidateBackup(p){
 function arkInitialize(records){if(records.length||personal.length)initialize(records);else{baseRecords=[];data=[];configure();go('home')}}
 function arkDisplay(){
  const n=arkBase().length;
- arkStatus(arkDb?(n?(arkImported?'Base importée conservée sur cet appareil : ':'Catalogue disponible : ')+n+' fiches.':'Aucune base importée. Importe ton catalogue une seule fois.'):'Stockage IndexedDB indisponible. Recharge la page ou utilise un autre navigateur.');
+ arkStatus(arkDb?(n?(arkCanonical.length?'Catalogue intégré automatiquement : ':arkImported?'Base importée conservée sur cet appareil : ':'Catalogue disponible : ')+n+' fiches.':'Aucune base importée. Importe ton catalogue une seule fois.'):'Stockage IndexedDB indisponible. Recharge la page ou utilise un autre navigateur.');
 }
 async function arkSaveUser(key,value){
  if(!arkReady||arkBusy)return false;
@@ -130,7 +130,7 @@ async function arkBoot(){
   let prefs=saved.preferences;
   if(prefs===undefined){try{prefs=JSON.parse(localStorage.getItem(arkLegacyKeys.preferences)||'null')}catch{};prefs=prefs||{largeReading:false};migration.preferences=prefs}
   arkApplyPrefs(prefs);
-  if(saved.catalogue!==undefined){const stored=arkValidateRecords(saved.catalogue,'base',true);arkImported=true;const merged=arkCatalogue(stored);arkInitialize(merged);if(saved.catalogueRevision!==ARK_REVISION||merged.length!==stored.length){migration.catalogue=merged;migration.catalogueRevision=ARK_REVISION}}else arkInitialize(arkCatalogue(arkBase()));
+  if(saved.catalogue!==undefined){const stored=arkValidateRecords(saved.catalogue,'base',true);arkImported=true;const merged=arkCatalogue(stored);arkInitialize(merged);if(saved.catalogueRevision!==ARK_REVISION||merged.length!==stored.length){migration.catalogue=merged;migration.catalogueRevision=ARK_REVISION}}else{const merged=arkCatalogue(arkBase());arkInitialize(merged);if(arkCanonical.length){migration.catalogue=merged;migration.catalogueRevision=ARK_REVISION}}
   if(Object.keys(migration).length)await arkWrite(migration);
   arkDisplay();
   try{if(await navigator.storage?.persisted?.())$('storage-persistence').textContent='Stockage persistant accordé par le navigateur.'}catch{}
