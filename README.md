@@ -1,21 +1,18 @@
-# Arkanum — 0.2
+# Arkanum — 0.8.1
 
 Interface française des archives arcaniques de l’école de magie d’Eredhen.
 
 ## Démarrage
 
-Ouvrir `index.html` dans un navigateur moderne, ou servir ce dossier comme site statique. Aucun serveur applicatif requis.
+Ouvrir la publication GitHub Pages dans un navigateur moderne.
+Le dépôt contient le code et les visuels d’interface, mais pas le catalogue privé.
+Cliquer sur **Importer une base**, puis choisir le fichier autonome Arkanum ou un catalogue JSON compatible. L’import est analysé sans exécuter le HTML. La base et ses icônes sont enregistrées dans IndexedDB sur cet appareil et restaurées automatiquement à la prochaine ouverture.
 
-Le dépôt contient le code et l’illustration d’accueil originale. Le catalogue personnel de sorts et ses icônes ne sont pas publiés. Cliquer sur **Importer une base**, puis choisir le fichier autonome Arkanum 0.1 ou 0.2. Les données sont analysées comme JSON, sans exécuter le fichier importé, et restent dans la mémoire de l’onglet. Une nouvelle session nécessite un nouvel import. Le fichier autonome personnel reste disponible séparément.
+Les sorts personnels, grimoires, favoris et préférences sont migrés depuis le stockage local de la version précédente. Les sauvegardes globales JSON sont disponibles dans **Sauvegardes** ; une restauration fusionne les données, avec priorité aux données personnelles existantes en cas de conflit. Conserver une copie dans Fichiers : le navigateur peut effacer son stockage (suppression volontaire, navigation privée, contraintes de stockage). Aucun transfert du catalogue ou des données personnelles vers GitHub. Les sauvegardes sont propres au navigateur, à l’appareil et à l’adresse du site.
 
-Un catalogue JSON compatible peut également être importé. Pour afficher les illustrations, les entrées doivent porter un champ `src` contenant leur image WebP, PNG ou JPEG en URI de données.
+## Version 0.8.1
 
-## Version 0.2
-
-- Accueil illustré, huit écoles et accès rapide aux magies cachées.
-- Répertoire filtrable et fiches ardoise avec effets de lumière.
-- Interface adaptative, navigation tactile, respect de la réduction des animations.
-- Tableaux et progression des sorts conservés.
-- Catalogue, création de sorts, grimoires et exports JPEG feront l’objet des phases ultérieures.
-
-Aucun service tiers, aucune transmission du catalogue importé.
+- Base importée persistante et restauration au démarrage.
+- Migration des données personnelles existantes, enregistrement transactionnel.
+- Export/restauration d’une sauvegarde globale.
+- Interface, illustrations et fonctionnalités 0.8 conservées.
