@@ -1,0 +1,27 @@
+/* Codex — preserve original slate and school accent. */
+.codex-quick{margin:16px 0 20px;padding:14px;border:1px solid color-mix(in srgb,var(--accent,#c5a26a) 36%,#39474a);border-radius:8px;background:linear-gradient(140deg,color-mix(in srgb,var(--accent,#c5a26a) 8%,#131c20),#131c20 78%)}
+.sheet .codex-quick h3,.sheet .codex-progression h3{margin:0 0 12px;padding:0;border:0;font-size:19px;color:#e8d5ae}
+.codex-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:9px}
+.codex-metric{min-width:0;background:#0d171bcc;border:1px solid #53636866;border-left:3px solid var(--metric,#c6ac7d);padding:10px 11px;border-radius:6px;overflow-wrap:anywhere}
+.codex-metric.damage{--metric:#f09a72}.codex-metric.save{--metric:#8bc9e4}.codex-metric.attack{--metric:#d7b6ed}.codex-metric.heal{--metric:#91d6aa}.codex-metric.material{--metric:#e9c17b}
+.codex-label{display:block;color:#d4d7ce;font-size:12px;line-height:1.35;letter-spacing:.045em;font-weight:650;text-transform:uppercase;margin-bottom:6px}
+.codex-reference summary{font-weight:650;color:var(--metric);font-size:16px;cursor:pointer;line-height:1.5;padding:3px 0}
+.codex-reference p{font-size:14px!important;line-height:1.55!important;margin:6px 0!important;color:#e2e4df}
+.codex-hint{display:block;color:#b9c3c4;font-size:12px;line-height:1.55;margin-top:10px}
+.codex-material-value{display:block;font-size:18px;color:#f1d09a!important}.codex-consumption{display:block;font-size:13px;line-height:1.5;color:#e8d3ad}
+.sheet .traits .codex-concentration{background:#153449;border:1px solid #79bdd5;color:#b8e3f4;font-weight:650}.sheet .traits .codex-ritual{background:#393024;border:1px solid #cfab69;color:#f4dbae;font-weight:650}
+.sheet .codex-mark{border-radius:3px;padding:0 .14em;font-weight:650;background:#71462d4d;color:#ffd2a9;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sheet .codex-mark.save{background:#244a596e;color:#b8e8f4}.sheet .codex-mark.damage{background:#6b3b3b50;color:#ffc6ab}
+.sheet .codex-restriction{background:#3e3022;border:1px solid #d5a35b73;border-left:3px solid #e6b96b;color:#f2dfba;line-height:1.55}
+.sheet .codex-restriction .codex-label{color:#f5ca82}
+.codex-options{display:grid;gap:8px;margin:12px 0}.codex-option,.sheet .codex-named-effect{border:1px solid #5262648a;border-left:3px solid color-mix(in srgb,var(--accent) 70%,#b5a17d);background:#101a1f99;border-radius:6px;padding:12px 14px}
+.sheet .codex-option p,.sheet .codex-named-effect{margin:0!important}.sheet h3.codex-subtitle{margin-bottom:5px}
+.codex-progression{padding:16px;border:1px solid #9a80566b;border-radius:8px;margin-top:20px;background:#141d22}
+.codex-progress-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.codex-select-label{font-size:13px;color:#c5c6b9;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.codex-select-label select{min-height:44px;min-width:74px}
+.codex-progress-value{font-size:20px;color:var(--accent,#e4c78c);font-weight:650;line-height:1.4;padding:10px 12px;background:#0a141aaa;border-radius:5px}
+.codex-progress-hint{font-size:12px;margin:8px 0;color:#b7c3c6;line-height:1.5}
+.sheet .codex-evolution-rule{font-size:15px;margin-top:6px}
+.codex-prog-table summary{cursor:pointer;color:#ecd1a3;font-size:14px;padding-block:8px}
+.codex-prog-table tr.selected{background:#8c754d35;color:#f4d5a1}
+@media(max-width:740px){.codex-quick,.codex-progression{padding:11px}.codex-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}.codex-reference summary{font-size:15px;min-height:30px}.codex-progress-top{gap:4px}.codex-option,.sheet .codex-named-effect{padding:10px}}
