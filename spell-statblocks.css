@@ -1,0 +1,26 @@
+/* Arkanum 0.9.1 — dossiers de créatures, ardoise et or. */
+.sb-panel{margin:20px 0;padding:16px;border:1px solid color-mix(in srgb,var(--accent,#c5a26a) 50%,#26363a);background:#121c22;border-radius:9px}
+.sheet .sb-panel>h3{margin:0 0 12px;color:#e8d5ae;border:0;padding:0;font-size:21px}
+.sb-controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.sb-control{display:flex;flex-direction:column;gap:4px;flex:1 1 155px;min-width:0;color:#d6d3c5;font-size:14px}
+.sb-control select,.sb-control input{width:100%;min-height:44px;min-width:0;font-size:16px;box-sizing:border-box}
+.sb-picker{flex:1 1 200px;min-width:0}
+.sb-card{padding:14px;background:#0b141a;border:1px solid #536066a0;border-radius:7px;overflow-wrap:anywhere}
+.sheet .sb-name{color:var(--accent,#ddc39a);font-size:23px;margin:0 0 5px}
+.sheet .sb-meta{color:#bfc7c6;font-size:14px;line-height:1.55;margin:6px 0 12px}
+.sb-vitals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0}
+.sb-vital,.sb-ability{background:#1b292e;border:1px solid #4d606566;border-radius:5px;text-align:center;padding:9px 5px;min-width:0}
+.sb-vital span,.sb-ability span{display:block;font-size:13px;color:#b9c9c8;letter-spacing:.04em}
+.sb-vital strong{display:block;font-size:17px;color:#f1d5a5;margin-top:3px}
+.sb-abilities{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:12px 0}
+.sb-ability strong{display:block;font-size:20px;color:#f1dfbf}.sb-ability small{display:block;color:#a8c7c7;font-size:13px}
+.sb-properties{border-block:1px solid #46565b;padding-block:8px;margin:12px 0}
+.sb-property{display:grid;grid-template-columns:minmax(90px,31%) 1fr;gap:10px;line-height:1.45;font-size:14px;padding:4px 0;color:#e2e8e4}
+.sb-property strong{color:#cdbb98}
+.sheet .sb-section{font-family:Georgia,serif;font-size:17px;color:#d9ba84;border-bottom:1px solid #6d5943;padding-bottom:5px;margin:15px 0 8px}
+.sheet .sb-action{font-size:16px;line-height:1.6;margin:8px 0;color:#e8e8dc}
+.sb-action strong{color:#e4c894}
+.sheet .sb-warning,.sb-warning{border-left:3px solid #d5ab68;padding:9px 11px;background:#392c23;color:#f3e1bd;font-size:14px;line-height:1.5;margin:8px 0 12px;border-radius:3px}
+.sb-source{border-top:1px solid #42535b;color:#b9c2c2;padding-top:10px;margin-top:14px;font-size:12px;line-height:1.6}
+.sb-source a{color:#e8c996;text-decoration:underline}
+@media(max-width:720px){.sb-panel{padding:10px}.sb-card{padding:10px}.sb-vitals{grid-template-columns:repeat(2,minmax(0,1fr))}.sb-abilities{grid-template-columns:repeat(3,minmax(0,1fr))}.sb-controls{gap:7px}.sb-property{font-size:14px}.sheet .sb-name{font-size:20px}}

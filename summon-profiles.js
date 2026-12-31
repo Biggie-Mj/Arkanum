@@ -1,0 +1,44 @@
+/* Arkanum — Adaptation française des mécaniques 2014 ; formules numériques et résumés originaux.
+ * Les références sont affichées dans la fiche. Aucun texte de supplément n'est recopié. */
+const ARKANUM_SUMMONS={
+ 'DD-132':{name:'Esprit de bête',type:'Bête P',base:2,ac:11,hpStep:5,stats:[18,11,16,4,14,5],sense:'Vision dans le noir 18 m · Perception passive 12',lang:'Comprend vos langues',src:'https://dnd5e.wikidot.com/spell:summon-beast',variants:[
+  {name:'Air',hp:20,speed:'9 m · vol 18 m',traits:['Vol sans provoquer d’attaque d’opportunité en quittant l’allonge.'],attack:['Morsure', '1d8',4,'perforants']},
+  {name:'Terre',hp:30,speed:'9 m · escalade 9 m',traits:['Avantage à l’attaque si un allié non neutralisé se trouve à 1,5 m de la cible.'],attack:['Morsure','1d8',4,'perforants']},
+  {name:'Eau',hp:30,speed:'9 m · nage 9 m',traits:['Respire uniquement sous l’eau.','Avantage à l’attaque si un allié non neutralisé est à 1,5 m de la cible.'],attack:['Morsure','1d8',4,'perforants']}]},
+ 'DD-209':{name:'Esprit de fée',type:'Fée P',base:3,ac:12,hpStep:10,stats:[13,16,14,14,11,16],speed:'12 m',sense:'Vision dans le noir 18 m · Perception passive 10',lang:'Sylvestre ; comprend vos langues',immune:'État charmé',src:'https://cori-spells.github.io/wikidot/dnd5e.wikidot.com/spell_summon-fey.html',attack:['Épée courte','1d6',3,'perforants + 1d6 force'],variants:[
+  {name:'Furieuse',hp:30,bonus:'Téléportation de 9 m vers un espace libre visible ; avantage à la prochaine attaque avant la fin du tour.'},
+  {name:'Joyeuse',hp:30,bonus:'Téléportation de 9 m ; une créature visible à 3 m fait un JS de Sagesse (votre DD) ou est charmée par vous deux pendant 1 minute (fin si elle subit des dégâts).'},
+  {name:'Rusée',hp:30,bonus:'Téléportation de 9 m ; ténèbres magiques dans un cube de 1,5 m à 1,5 m de la fée jusqu’à la fin de son prochain tour.'}]},
+ 'DD-210':{name:'Esprit de mort-vivant',type:'Mort-vivant M',base:3,ac:11,hpStep:10,stats:[12,16,15,4,10,9],speed:'9 m',sense:'Vision dans le noir 18 m · Perception passive 10',lang:'Comprend vos langues',immune:'Nécrotique, poison · épuisement, effrayé, paralysé, empoisonné',src:'https://dnd5e.wikidot.com/spell:summon-undead',variants:[
+  {name:'Fantôme',hp:30,speed:'9 m · vol stationnaire 12 m',traits:['Traverse créatures et objets comme terrain difficile ; 1d10 force si le tour se termine dans un objet.'],attack:['Toucher spectral','1d8',3,'nécrotiques'],extra:'JS de Sagesse contre votre DD ou cible effrayée jusqu’à la fin de son prochain tour.'},
+  {name:'Putride',hp:30,traits:['Créatures autres que vous à 1,5 m en début de tour : JS de Constitution (votre DD) ou empoisonnées jusqu’au début de leur prochain tour.'],attack:['Griffe putride','1d6',3,'tranchants'],extra:'Si la cible est empoisonnée, JS de Constitution contre votre DD ou paralysée jusqu’à la fin de son prochain tour.'},
+  {name:'Squelettique',hp:20,attack:['Trait funeste','2d4',3,'nécrotiques','45 m']}]},
+ 'DD-211':{name:'Esprit d’ombre',type:'Monstruosité M',base:3,ac:11,hpStep:15,stats:[13,16,15,4,10,16],speed:'12 m',sense:'Vision dans le noir 36 m · Perception passive 10',lang:'Comprend vos langues',resist:'Nécrotique',immune:'État effrayé',src:'https://dnd5e.wikidot.com/spell:summon-shadowspawn',attack:['Main glaciale','1d12',3,'froid'],common:['Cri (1/jour) : créatures à 9 m, JS de Sagesse contre votre DD ou effrayées 1 minute ; nouveau JS en fin de tour.'],variants:[
+  {name:'Fureur',hp:35,traits:['Avantage aux attaques contre les créatures effrayées.']},
+  {name:'Désespoir',hp:35,traits:['Autres que vous : vitesse réduite de 6 m si elles commencent leur tour à 1,5 m, jusqu’au début de leur prochain tour.']},
+  {name:'Peur',hp:35,bonus:'Se cacher en lumière faible ou dans les ténèbres.'}]},
+ 'DD-274':{name:'Esprit d’aberration',type:'Aberration M',base:4,ac:11,hpStep:10,stats:[16,10,15,16,10,6],speed:'9 m',sense:'Vision dans le noir 18 m · Perception passive 10',lang:'Profond ; comprend vos langues',immune:'Psychique',src:'https://www.dungeonlib.com/en/2014/spells/summon-aberration',variants:[
+  {name:'Tyrannœil',hp:40,speed:'9 m · vol stationnaire 9 m',attack:['Rayon oculaire','1d8',3,'psychiques','45 m']},
+  {name:'Slaad',hp:40,traits:['Récupère 5 PV au début du tour s’il lui reste au moins 1 PV.'],attack:['Griffes','1d10',3,'tranchants'],extra:'La cible ne récupère pas de PV avant le début du prochain tour de l’esprit.'},
+  {name:'Rejeton stellaire',hp:40,traits:['Au début de son tour, si non neutralisé, les créatures à 1,5 m font un JS de Sagesse contre votre DD ou subissent 2d6 psychiques.'],attack:['Choc psychique','1d8',3,'psychiques']}]},
+ 'DD-275':{name:'Esprit d’artificiel',type:'Artificiel M',base:4,ac:13,hpStep:15,stats:[18,10,18,14,11,5],speed:'9 m',sense:'Vision dans le noir 18 m · Perception passive 10',lang:'Comprend vos langues',resist:'Poison',immune:'Charmé, épuisement, effrayé, neutralisé, paralysé, pétrifié, empoisonné',src:'https://www.dungeonlib.com/en/2014/spells/summon-construct',attack:['Coup','1d8',4,'contondants'],variants:[
+  {name:'Argile',hp:40,reaction:'En subissant des dégâts : frappe une créature aléatoire à 1,5 m ; à défaut se déplace jusqu’à la moitié de sa vitesse vers un ennemi visible sans attaque d’opportunité.'},
+  {name:'Métal',hp:40,traits:['Une créature qui le touche ou le frappe au corps à corps à 1,5 m subit 1d10 feu.']},
+  {name:'Pierre',hp:40,traits:['Créature visible débutant son tour à 3 m : l’esprit peut imposer un JS de Sagesse contre votre DD ; échec : vitesse divisée par 2 et pas de réaction jusqu’au début de son prochain tour.']}]},
+ 'DD-276':{name:'Esprit élémentaire',type:'Élémentaire M',base:4,ac:11,hpStep:10,stats:[18,15,17,4,10,16],speed:'12 m',sense:'Vision dans le noir 18 m · Perception passive 10',lang:'Primordial ; comprend vos langues',immune:'Poison · épuisement, effrayé, paralysé, pétrifié, empoisonné, inconscient',src:'https://dnd5e.wikidot.com/spell:summon-elemental',attack:['Coup','1d10',4,'contondants'],variants:[
+  {name:'Air',hp:50,speed:'12 m · vol stationnaire 12 m',resist:'Foudre, tonnerre',traits:['Passe par une ouverture de 2,5 cm sans se faufiler.']},
+  {name:'Terre',hp:50,speed:'12 m · fouissement 12 m',resist:'Perforants, tranchants'},
+  {name:'Feu',hp:50,immune:'Feu (en plus des immunités communes)',attack:['Coup','1d10',4,'feu'],traits:['Passe par une ouverture de 2,5 cm sans se faufiler.']},
+  {name:'Eau',hp:50,speed:'12 m · nage 12 m',resist:'Acide',traits:['Passe par une ouverture de 2,5 cm sans se faufiler.']}]},
+ 'DD-329':{name:'Esprit draconique',type:'Dragon G',base:5,ac:14,hpStep:10,stats:[19,14,17,10,14,14],speed:'9 m · vol 24 m · nage 9 m',sense:'Vision aveugle 9 m · vision dans le noir 18 m · Perception passive 12',lang:'Draconique ; comprend vos langues',immune:'Charmé, effrayé, empoisonné',src:'https://dnd5e.wikidot.com/spell:summon-draconic-spirit',attack:['Déchiqueter','1d6',4,'perforants','3 m'],common:['Souffle : cône 9 m, 2d6 d’un type auquel l’esprit résiste ; JS de Dextérité contre votre DD, moitié si réussi.','Vous partagez une résistance de votre choix durant le sort.'],breath:true,variants:[
+  {name:'Chromatique',hp:50,resist:'Acide, froid, feu, foudre, poison'},
+  {name:'Métallique',hp:50,resist:'Acide, froid, feu, foudre, poison'},
+  {name:'Gemme',hp:50,resist:'Force, nécrotique, psychique, radiant, tonnerre'}]},
+ 'DD-330':{name:'Esprit céleste',type:'Céleste G',base:5,ac:11,hpStep:10,stats:[16,14,16,10,14,16],speed:'9 m · vol 12 m',sense:'Vision dans le noir 18 m · Perception passive 12',lang:'Céleste ; comprend vos langues',resist:'Radiant',immune:'Charmé, effrayé',src:'https://www.dungeonlib.com/en/2014/spells/summon-celestial',heal:true,variants:[
+  {name:'Vengeur',hp:40,attack:['Arc radiant','2d6',2,'radiants','45/180 m']},
+  {name:'Défenseur',hp:40,acExtra:2,attack:['Masse radiante','1d10',3,'radiants'],extra:'Lui-même ou une créature visible dans les 3 m de la cible gagne 1d10 PV temporaires.'}]},
+ 'DD-378':{name:'Esprit de fiélon',type:'Fiélon G',base:6,ac:12,hpStep:15,stats:[13,16,15,10,10,16],speed:'12 m',sense:'Vision dans le noir 18 m · Perception passive 10',lang:'Abyssal, infernal ; télépathie 18 m',resist:'Feu',immune:'Poison, empoisonné',src:'https://dnd5e.wikidot.com/spell:summon-fiend',common:['Avantage aux JS contre sorts et effets magiques.'],variants:[
+  {name:'Démon',hp:50,speed:'12 m · escalade 12 m',attack:['Morsure','1d12',3,'nécrotiques'],death:true},
+  {name:'Diable',hp:40,speed:'12 m · vol 18 m',traits:['Les ténèbres magiques n’entravent pas sa vision dans le noir.'],attack:['Flamme','2d6',3,'feu','45 m'],extra:'Enflamme un objet inflammable non porté ou transporté.'},
+  {name:'Yugoloth',hp:60,attack:['Griffes','1d8',3,'tranchants'],extra:'Après l’attaque, réussie ou non, téléportation possible de 9 m vers un espace libre visible.'}]}
+};
