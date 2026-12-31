@@ -42,21 +42,9 @@ const ArkanumStats=(()=>{
   'DM-201':{...list('specter','will-o-wisp'),slotOptions:{2:[],3:['specter'],4:['specter','will-o-wisp']},note:'Linceul spectral (Tome of Beasts p. 348) non disponible ; spectre au niveau 3, feu follet au niveau 4 et plus.'},
   'DM-324':{...list('shadow','wight','ghost'),slotOptions:{3:['shadow'],4:['shadow','wight'],5:['shadow','wight','ghost']},note:'Les formes varient suivant l’emplacement utilisé.'},
   'DM-537':{ids:[],note:'Profil requis : chien de la nuit féerique, Tome of Beasts p. 251 (non fourni).'},
-  'DM-539':{...list('nightmare'),note:'Monture de type fiélon ; les règles de contrôle figurent dans le sort.'},
-  'DM-587':{ids:[],note:'Profils requis : blême de Leng, shantak ou chien de Tindalos (Creature Codex). Les profils source n’ont pas été fournis.'},
   'DM-643':{...list('wraith','ghost'),slotOptions:{7:['wraith'],8:['wraith'],9:['wraith','ghost']},note:'Autres profils nécessaires : gardien spectral et essaim d’esprits de loups (Tome of Beasts), lueur mortelle au niveau 9.'},
-  'DM-712':{ids:[],note:'Profils spécifiques nécessaires : profond, voix obscure, homme-chèvre ou humain modifié. Les profils source des créatures ne sont pas fournis.'},
-  'DM-248':group(['undead'],1,{mode:'tenhp',note:'10 PV par mort-vivant ; commence à terre. Le reste du profil vient du bestiaire.'}),
-  'DM-332':group(['fiend'],4,{sub:'demon',note:'Démon de FP 4 ou moins, selon les conditions du sort.'}),
   'DM-369':{...list('swarm-of-poisonous-snakes'),note:'Profil de référence : appliquer la vitesse d’escalade et les autres modifications de la légion d’écureuils décrites dans le sort.'},
-  'DM-442':group(['fiend'],2,{quantity:true,note:'Choisissez l’option d’invocation.'}),
-  'DM-538':group(['fiend','aberration'],2,{quantity:true,note:'Créatures hostiles si les conditions de contrôle cessent ; vérifier le texte.'}),
   'DM-597':{...list('minotaur-skeleton','ogre-zombie'),note:'Profil de référence ; un autre profil peut être plus adapté au cadavre choisi.'},
-  'DM-640':group(['dragon'],10,{note:'Forme de dragon de FP 10 ou moins ; appliquer les règles de transformation du sort.'}),
-  'DM-644':{...list('stone-giant'),note:'Titan d’ombre : camouflage en lumière faible et projectiles d’ombre de froid. Le profil de géant de pierre est la référence, modifiée par le sort.'},
-  'DM-645':group(['fiend','aberration'],6,{growth:true,note:'FP maximum augmenté de 1 par niveau au-delà du 7e.'}),
-  'DM-695':{...list('hydra'),note:'Hydre de référence ; ajouter la faculté Fléau et les effets spécifiques du sort.'},
-  'DM-697':{...list('deva'),note:'L’étoile applique le profil du déva et son effet de charme décrit dans le sort.'},
   'DM-715':{...list('stone-golem'),note:'Appliquer les conditions d’enragement de la statue, décrites dans le sort.'}
  };
  function fp(v){return ({0.125:'1/8',0.25:'1/4',0.5:'1/2'})[v]??String(v??'—')}
@@ -122,7 +110,7 @@ const ArkanumStats=(()=>{
   if(r.quantity)max=[2,1,0.5,0.25][s.qty||0];
   let ids=r.ids;if(r.slotOptions){let n=Object.keys(r.slotOptions).map(Number).filter(n=>n<=s.slot).sort((a,b)=>b-a)[0];ids=r.slotOptions[n]||[]}return ids?ids.map(id=>byId.get(id)).filter(Boolean):ARKANUM_BESTIARY.filter(c=>(!r.types||r.types.includes(c.type))&&c.fp<=max&&(!r.sub||c.subtype?.includes(r.sub)||/demon|devil/.test(c.id)&&c.id.includes(r.sub))&&(!r.sizeMax||['Tiny','Small','Medium','Large'].includes(c.size))&&(!r.exclude||!r.exclude.includes(c.type)))
  }
- function view(x){let d=ARKANUM_SUMMONS[x.id],r=rules[x.id],inline=inlineProfiles(x);if(!d&&!r&&!inline.length)return null;
+ function view(x){let d=ARKANUM_SUMMONS[x.id],r=rules[x.id]||x.secretRule,inline=inlineProfiles(x);if(!d&&!r&&!inline.length)return null;
   let s=state.get(x.id)||{slot:Math.max(0,x.niveau||0),variant:0,qty:0,target:1,query:'',formType:'Fée',selected:null,poly:'Créature → créature',attack:null,dc:null};state.set(x.id,s);
   const section=el('section','sb-panel'), title=el('h3','','Profils de créatures'), controls=el('div','sb-controls'), output=el('div','sb-output');section.append(title,controls,output);let licence=el('a','sb-source','Sources et licence du bestiaire SRD 5.1');licence.href='bestiary/LICENSE-SRD.txt';licence.target='_blank';licence.rel='noopener noreferrer';section.append(licence);
   const redraw=()=>{controls.replaceChildren();output.replaceChildren();let current=null;
@@ -150,7 +138,7 @@ const ArkanumStats=(()=>{
   };
   section.addEventListener('change',()=>{let other=section.closest('.sheet')?.querySelector('.codex-select-label select');if(other&&[...other.options].some(o=>o.value===String(s.slot))&&other.value!==String(s.slot)){other.value=String(s.slot);other.dispatchEvent(new Event('change'))}});redraw();return section
  }
- function exportProfile(x){let p=state.get(x.id)?.profile;if(!p){let d=ARKANUM_SUMMONS[x.id];if(d)p=dynamicProfile(d,d.variants[0],d.base,null,null);else {let arr=inlineProfiles(x);if(arr.length===1)p=arr[0];else if(rules[x.id]?.ids?.length===1){let raw=byId.get(rules[x.id].ids[0]);if(raw)p=srdProfile(raw,rules[x.id].mode,'Fée')}}}
+ function exportProfile(x){let p=state.get(x.id)?.profile;if(!p){let d=ARKANUM_SUMMONS[x.id];if(d)p=dynamicProfile(d,d.variants[0],d.base,null,null);else {let arr=inlineProfiles(x);if(arr.length===1)p=arr[0];else if((rules[x.id]||x.secretRule)?.ids?.length===1){let raw=byId.get((rules[x.id]||x.secretRule).ids[0]);if(raw)p=srdProfile(raw,(rules[x.id]||x.secretRule).mode,'Fée')}}}
   if(!p)return [];let out=[{kind:'heading',text:'Profil · '+p.name},{kind:'meta',text:p.meta||''},{kind:'meta',text:'CA '+p.ac+' · PV '+p.hp+' · FP '+p.fp+' · Vitesse '+p.speed},{kind:'table',columns:names,rows:[(p.stats||[]).map((v)=>v==null?'—':v+' ('+mod(v)+')')]}];if(p.note)out.push({kind:'body',text:p.note});for(let [k,v] of p.properties||[])if(v)out.push({kind:'meta',text:k+' : '+v});for(let b of p.blocks||[])out.push({kind:'body',text:b.section+' — '+[b.name,b.desc].filter(Boolean).join(' : ')});out.push({kind:'meta',text:p.source+(p.fallback?' · Texte original en anglais':'')});return out
  }
  return {view,exportProfile,inlineProfiles,available,rules,dynamicProfile,byId}

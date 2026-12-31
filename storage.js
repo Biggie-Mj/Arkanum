@@ -5,9 +5,9 @@ let arkDb=null, arkReady=false, arkBusy=false, arkSaveUrl=null, arkImported=fals
 const arkStatus=t=>{$('storage-status').textContent=t};
 const arkClean=x=>{const {index,...rest}=x;return rest};
 const arkBase=()=>baseRecords.filter(x=>!x.id.startsWith('P-')).map(arkClean);
-const ARK_REVISION='1.0.1';
+const ARK_REVISION='1.1-alpha';
 const arkCanonical=arkBase();
-const arkCatalogue=(records)=>arkMerge(arkCanonical,records).map(x=>typeof arkApplyRevision==='function'?arkApplyRevision(x):x);
+const arkCatalogue=(records)=>arkMerge(arkCanonical,SecretVault.split(records).ordinary).map(x=>typeof arkApplyRevision==='function'?arkApplyRevision(x):x);
 const arkPrefs=()=>({largeReading:document.body.classList.contains('large-reading'),motionEnabled:$('motion-enabled').checked,motionQuality:$('am-quality')?.value||'balanced'});
 function arkApplyPrefs(p){document.body.classList.toggle('large-reading',!!p.largeReading);if(typeof p.motionEnabled==='boolean'){ $('motion-enabled').checked=p.motionEnabled;$('motion-enabled').dispatchEvent(new Event('change'))}if(['minimal','balanced','immersive'].includes(p.motionQuality)&&$('am-quality')){$('am-quality').value=p.motionQuality;$('am-quality').dispatchEvent(new Event('change'))}}
 const arkLegacyKeys={personal:personalKey,books:bookKey,favorites:'arkanum:favorites',preferences:'arkanum:preferences:v1'};
@@ -59,7 +59,7 @@ function arkValidateBackup(p){
 }
 function arkInitialize(records){if(records.length||personal.length)initialize(records);else{baseRecords=[];data=[];configure();go('home')}}
 function arkDisplay(){
- const n=arkBase().length;
+ const n=data.length;
  arkStatus(arkDb?(n?(arkCanonical.length?'Catalogue intégré automatiquement : ':arkImported?'Base importée conservée sur cet appareil : ':'Catalogue disponible : ')+n+' fiches.':'Aucune base importée. Importe ton catalogue une seule fois.'):'Stockage IndexedDB indisponible. Recharge la page ou utilise un autre navigateur.');
 }
 async function arkSaveUser(key,value){
@@ -94,9 +94,9 @@ async function arkLoadFile(file){
    const records=arkValidateRecords(incoming);
    catalogue=arkMerge(records.filter(x=>!x.id.startsWith('P-')),arkBase());pers=arkMerge(personal,records.filter(x=>x.id.startsWith('P-')));nextBooks=books;nextFavorites=[...favorites];prefs=arkPrefs();
   }
-  catalogue=arkCatalogue(catalogue);
-  await arkWrite({catalogue,catalogueRevision:ARK_REVISION,personal:pers,books:nextBooks,favorites:nextFavorites,preferences:prefs});
-  arkImported=true;personal=pers;books=nextBooks;favorites=new Set(nextFavorites);
+  const priorLegacy=SecretVault.getLegacy(),newLegacy=arkMerge(priorLegacy,SecretVault.split(catalogue).sealed);catalogue=arkCatalogue(catalogue);
+  await arkWrite({catalogue,legacySealed:newLegacy,catalogueRevision:ARK_REVISION,personal:pers,books:nextBooks,favorites:nextFavorites,preferences:prefs});
+  SecretVault.setLegacy(newLegacy);arkImported=true;personal=pers;books=nextBooks;favorites=new Set(nextFavorites);
   arkApplyPrefs(prefs);
   for(const [k,v] of Object.entries({personal:pers,books:nextBooks,favorites:nextFavorites,preferences:prefs}))arkMirror(k,v);
   arkInitialize(catalogue);arkDisplay();message('Base et données personnelles enregistrées : '+data.length+' fiches.');if($('storage-dialog').open)arkStatus('Restauration réussie. '+data.length+' fiches disponibles. Données existantes préservées.');
@@ -112,18 +112,18 @@ $('storage-close').onclick=()=>$('storage-dialog').close();
 $('storage-export').onclick=()=>{
  if(!arkReady||arkBusy){arkStatus('Attends la fin de l’enregistrement.');return}
  try{
-  const payload={format:'Arkanum-Global',version:1,catalogueRevision:ARK_REVISION,createdAt:new Date().toISOString(),catalogue:arkBase(),personal:personal.map(arkClean),books,favorites:[...favorites],preferences:arkPrefs()};
+  const payload={format:'Arkanum-Global',version:1,catalogueRevision:ARK_REVISION,createdAt:new Date().toISOString(),catalogue:arkBase(),personal:personal.map(arkClean),books,favorites:[...favorites],preferences:arkPrefs(),sanctuaryDiscoveries:SecretVault.discovered()};
   const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
   if(arkSaveUrl)URL.revokeObjectURL(arkSaveUrl);arkSaveUrl=URL.createObjectURL(blob);
   const a=$('storage-download');a.href=arkSaveUrl;a.download='Arkanum-Sauvegarde-'+new Date().toISOString().slice(0,10)+'.json';a.hidden=false;
-  arkStatus('Sauvegarde prête : '+(blob.size/1048576).toFixed(1)+' Mo. Télécharge-la et conserve-la dans Fichiers.');
+  arkStatus('Sauvegarde prête (les clés d’initiation restent sur cet appareil) : '+(blob.size/1048576).toFixed(1)+' Mo. Télécharge-la et conserve-la dans Fichiers.');
  }catch(e){arkStatus('Impossible de préparer la sauvegarde.')}
 };
 async function arkBoot(){
  document.body.inert=true;
  try{
-  arkDb=await arkOpen();const saved=await arkRead(['catalogue','catalogueRevision','personal','books','favorites','preferences']);
-  let migration={};
+  arkDb=await arkOpen();const saved=await arkRead(['catalogue','catalogueRevision','personal','books','favorites','preferences','sanctuaryGrants','legacySealed']);
+  let migration={};const oldSealed=Array.isArray(saved.legacySealed)?saved.legacySealed:[];const storedSealed=Array.isArray(saved.catalogue)?SecretVault.split(saved.catalogue).sealed:[];SecretVault.setLegacy(arkMerge(oldSealed,storedSealed));if(storedSealed.length)migration.legacySealed=SecretVault.getLegacy();await SecretVault.restore(saved.sanctuaryGrants);
   if(saved.personal===undefined)migration.personal=personal;else personal=arkValidateRecords(saved.personal,'personal',true);
   if(saved.books===undefined)migration.books=books;else if(Array.isArray(saved.books)&&saved.books.every(validBook))books=saved.books;else throw Error('Grimoires stockés invalides.');
   if(saved.favorites===undefined)migration.favorites=[...favorites];else if(Array.isArray(saved.favorites)&&saved.favorites.every(x=>typeof x==='string'))favorites=new Set(saved.favorites);else throw Error('Favoris stockés invalides.');
@@ -134,7 +134,7 @@ async function arkBoot(){
   if(Object.keys(migration).length)await arkWrite(migration);
   arkDisplay();
   try{if(await navigator.storage?.persisted?.())$('storage-persistence').textContent='Stockage persistant accordé par le navigateur.'}catch{}
- }catch(e){if(arkDb)arkDb.close();arkDb=null;arkStatus(e.message||'Stockage indisponible.');message('Stockage non disponible. Recharge la page ; tes anciennes sauvegardes ne sont pas supprimées.')}
+ }catch(e){console.warn('Arkanum storage boot:',e);if(arkDb)arkDb.close();arkDb=null;arkStatus(e.message||'Stockage indisponible.');message('Stockage non disponible. Recharge la page ; tes anciennes sauvegardes ne sont pas supprimées.')}
  finally{arkReady=true;document.body.inert=false}
 }
 void arkBoot();
