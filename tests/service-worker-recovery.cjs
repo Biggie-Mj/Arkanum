@@ -40,11 +40,11 @@ const html='<!doctype html><title>Arkanum — Archives arcaniques</title><div id
   const nav=(path='')=>runEvent('fetch',{request:{url:root+path,method:'GET',mode:'navigate'}});
   let r=await nav();assert.equal(r.redirected,false);assert.equal(r.url,'');assert.equal(await r.text(),html);
   network='offline';r=await nav();assert.equal(r.status,200);assert.equal(r.redirected,false);assert.equal(await r.text(),html);
-  await caches.delete('arkanum-1.1.4-1');r=await nav();assert.equal(r.status,200);assert.equal(r.redirected,false);assert.equal(await r.text(),html);
+  await caches.delete('arkanum-1.1.5-1');r=await nav();assert.equal(r.status,200);assert.equal(r.redirected,false);assert.equal(await r.text(),html);
   network='manual';r=await nav();assert.equal(r.type,'opaqueredirect');
   network='auth';r=await nav();assert.equal(r.status,503);assert.ok(!(await r.text()).includes('Sign in'));
   assert.equal(await nav('signin'),undefined);
-  await caches.delete('arkanum-1.1-alpha-1');await caches.delete('arkanum-1.1.4-1');
+  await caches.delete('arkanum-1.1-alpha-1');await caches.delete('arkanum-1.1.5-1');
   network='offline';r=await nav();assert.equal(r.status,503);assert.equal(r.redirected,false);
   network='redirected';r=await runEvent('fetch',{request:{url:root+'release.js?v=111',method:'GET',mode:'cors'}});assert.equal(await r.text(),'/* release */');
   network='offline';r=await runEvent('fetch',{request:{url:root+'release.js?v=111',method:'GET',mode:'cors'}});assert.equal(await r.text(),'/* release */');
